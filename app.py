@@ -168,6 +168,44 @@ button[data-testid="stExpandSidebarButton"] {
   35% { opacity: 1; transform: translate(-50%, -80%) scale(1.15); }
   100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
 }
+.burst.win i { width: 16px; height: 16px; margin: -8px 0 0 -8px; animation-duration: 1.15s; }
+.burst.win i.ribbon { width: 8px; height: 18px; border-radius: 2px; }
+.burst.win b {
+  font-size: 84px; letter-spacing: -.04em; color: #9f1239;
+  animation: jackpot 1.2s cubic-bezier(.2, 1.3, .3, 1) forwards;
+  text-shadow: 0 4px 0 #fff, 0 0 24px #fbbf24;
+}
+.burst.win b.prize { top: 78px; font-size: 36px; color: #e0a31a; }
+.win-flash {
+  position: fixed; inset: 0; z-index: 108; pointer-events: none;
+  background: radial-gradient(circle at center, rgba(255, 236, 170, .78), rgba(255, 255, 255, 0) 62%);
+  animation: flash .85s ease-out forwards;
+}
+@keyframes jackpot {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.15) rotate(-12deg); }
+  45% { opacity: 1; transform: translate(-50%, -80%) scale(1.45) rotate(4deg); }
+  100% { opacity: 0; transform: translate(-50%, -140%) scale(1.7) rotate(0deg); }
+}
+@keyframes flash { to { opacity: 0; } }
+.fortune.win {
+  width: min(480px, calc(100vw - 28px));
+  padding: 28px 28px 24px; text-align: center;
+  border: 3px solid #e0a31a;
+  background:
+    radial-gradient(circle at 50% 0%, #ffe08a, transparent 46%),
+    radial-gradient(circle at 0% 100%, #fecdd3, transparent 42%),
+    linear-gradient(180deg, #fffaf0, #fff);
+  box-shadow: 0 28px 70px rgba(159, 18, 57, .28), 0 0 0 8px rgba(224, 163, 26, .28);
+  animation: win-pop .48s cubic-bezier(.16, 1.4, .36, 1);
+}
+.fortune.win .fortune-kicker { font-size: 15px; letter-spacing: .32em; }
+.fortune.win .fortune-when { font-size: 13px; }
+.fortune.win .fortune-title { margin-top: 10px; font-size: 48px; color: #9f1239; }
+.fortune.win .fortune-body { margin-top: 8px; font-size: 24px; font-weight: 800; line-height: 1.45; }
+@keyframes win-pop {
+  0% { transform: scale(.62); }
+  100% { transform: none; }
+}
 .fortune {
   position: fixed; z-index: 120; width: min(340px, calc(100vw - 24px));
   max-height: min(460px, calc(100vh - 96px)); overflow: auto;
@@ -185,7 +223,7 @@ button[data-testid="stExpandSidebarButton"] {
   margin: 8px 0 6px; font-family: "Song Myung", "Hahmlet", serif;
   font-size: 24px; font-weight: 400; line-height: 1.25; color: #143d2c;
 }
-.fortune-body { margin: 0; font-size: 14px; line-height: 1.55; font-weight: 600; }
+.fortune-body { margin: 0; font-size: 14px; line-height: 1.55; font-weight: 600; white-space: pre-line; }
 .fortune-lines { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .fortune-lines li {
   display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px;
@@ -571,8 +609,18 @@ button[data-testid="stExpandSidebarButton"] {
   display: inline-flex; align-items: center; gap: 6px;
   background: #fff; border-radius: 999px; padding: 4px 10px;
   font-size: 12px; color: #44403c; border: 1px solid #efe4d2; font-weight: 700;
+  text-decoration: none; cursor: pointer;
 }
+.stat:hover { border-color: #b6893a; }
 .stat i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+.stat .tick {
+  width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid #a8a29e;
+  display: inline-grid; place-items: center; flex: none;
+}
+.stat.on { border-color: #143d2c; background: #f4faf6; }
+.stat.on .tick { border-color: #143d2c; background: #143d2c; }
+.stat.on .tick::after { content: "✓"; color: #fff; font-size: 9px; line-height: 1; }
+.stat.off { opacity: .45; }
 .stat.quiet { color: #a8a29e; }
 
 .cal-scroll { overflow-x: auto; padding-bottom: 2px; }
@@ -1803,7 +1851,7 @@ def render_photo_flyers(start: int) -> str:
                 size=FLOATER_SIZE,
                 bob=rng.randint(12, 28) * (1 if index % 2 == 0 else -1),
                 src=floater_uri(name),
-                slot=start + index,
+                slot="sponsor" if name == "smile.webp" else start + index,
             )
         )
     return "".join(bits)
@@ -2157,6 +2205,13 @@ FORTUNES = [
         "people": "특별한 말이 없어도 같이 있는 시간으로 충분합니다.",
         "mind": "평범한 하루를 보냈다 해도, 그것만으로 잘 보낸 겁니다.",
     },
+    {
+        "title": "후원",
+        "body": "우리은행 1002450492548 서근태\n후원 감사합니다~~!!",
+        "work": "",
+        "people": "",
+        "mind": "",
+    },
 ]
 LUCKY_COLORS = ["산타 빨강", "루돌프 코", "트리 초록", "금색", "아이보리", "눈빛", "따뜻한 밤색", "눈 위 파랑"]
 LUCKY_BITS = ["창가 자리", "따뜻한 차", "손글씨 메모", "이어폰", "간식 하나", "일찍 나온 점심", "산책 5분", "빨간 펜", "짧은 낮잠", "좋아하는 노래"]
@@ -2342,8 +2397,12 @@ def render_carol_script() -> str:
   function todayFortune(slot) {
     const now = new Date();
     const key = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-    const raw = Number(slot) || 0;
-    const pick = raw % fortunes.length;
+    const sponsorSlots = [3, 10, 24, 33];
+    const rawNumber = Number(slot);
+    const sponsored = slot === "sponsor" || sponsorSlots.indexOf(rawNumber) !== -1;
+    const sponsorIndex = fortunes.findIndex(function (item) { return item.title === "후원"; });
+    const raw = sponsored ? 18 : (rawNumber || 0);
+    const pick = sponsored ? Math.max(sponsorIndex, 0) : raw % fortunes.length;
     const mix = key + raw * 17;
     const item = fortunes[pick];
     const hour = 9 + (mix % 8);
@@ -2354,21 +2413,30 @@ def render_carol_script() -> str:
       work: item.work,
       people: item.people,
       mind: item.mind,
+      sponsored: sponsored,
       extra: "행운의 색 " + colors[mix % colors.length]
         + " · 숫자 " + ((mix % 9) + 1)
         + " · " + hour + "시 전후 · " + bits[mix % bits.length]
     };
   }
-  function burst(x, y) {
+  function burst(x, y, win) {
+    if (win) {
+      const flash = parentDoc.createElement("div");
+      flash.className = "win-flash";
+      parentDoc.body.appendChild(flash);
+      parentWin.setTimeout(function () { flash.remove(); }, 900);
+    }
     const pop = parentDoc.createElement("div");
-    pop.className = "burst";
+    pop.className = win ? "burst win" : "burst";
     pop.style.left = x + "px";
     pop.style.top = y + "px";
     const sparks = ["#9f1239", "#e0a31a", "#166534", "#fff", "#fb7185", "#fbbf24"];
-    for (let index = 0; index < 12; index += 1) {
+    const count = win ? 32 : 12;
+    for (let index = 0; index < count; index += 1) {
       const bit = parentDoc.createElement("i");
-      const angle = (Math.PI * 2 * index) / 12;
-      const dist = 34 + (index % 3) * 18;
+      const angle = (Math.PI * 2 * index) / count;
+      const dist = win ? 90 + (index % 5) * 36 : 34 + (index % 3) * 18;
+      if (win && index % 3 === 0) bit.className = "ribbon";
       bit.style.setProperty("--dx", Math.cos(angle) * dist + "px");
       bit.style.setProperty("--dy", Math.sin(angle) * dist + "px");
       bit.style.background = sparks[index % sparks.length];
@@ -2377,8 +2445,14 @@ def render_carol_script() -> str:
     const bang = parentDoc.createElement("b");
     bang.textContent = "펑";
     pop.appendChild(bang);
+    if (win) {
+      const prize = parentDoc.createElement("b");
+      prize.className = "prize";
+      prize.textContent = "당첨!";
+      pop.appendChild(prize);
+    }
     parentDoc.body.appendChild(pop);
-    parentWin.setTimeout(function () { pop.remove(); }, 700);
+    parentWin.setTimeout(function () { pop.remove(); }, win ? 1200 : 700);
   }
   let card = null;
   function showFortune(x, y, slot) {
@@ -2410,18 +2484,34 @@ def render_carol_script() -> str:
       });
     }
     const fortune = todayFortune(slot);
+    card.classList.remove("win");
+    card.querySelector(".fortune-kicker").textContent = fortune.sponsored ? "당첨" : "오늘의 운세";
+    if (fortune.sponsored) {
+      void card.offsetWidth;
+      card.classList.add("win");
+    }
     card.querySelector(".fortune-when").textContent = fortune.when;
     card.querySelector(".fortune-title").textContent = fortune.title;
     card.querySelector(".fortune-body").textContent = fortune.body;
-    card.querySelector(".fortune-work").textContent = fortune.work;
-    card.querySelector(".fortune-people").textContent = fortune.people;
-    card.querySelector(".fortune-mind").textContent = fortune.mind;
+    card.querySelector(".fortune-work").textContent = fortune.work || "";
+    card.querySelector(".fortune-people").textContent = fortune.people || "";
+    card.querySelector(".fortune-mind").textContent = fortune.mind || "";
+    card.querySelector(".fortune-work").closest("li").hidden = !fortune.work;
+    card.querySelector(".fortune-people").closest("li").hidden = !fortune.people;
+    card.querySelector(".fortune-mind").closest("li").hidden = !fortune.mind;
+    card.querySelector(".fortune-lines").hidden = !(fortune.work || fortune.people || fortune.mind);
+    card.querySelector(".fortune-extra").hidden = !!fortune.sponsored;
     card.querySelector(".fortune-extra").textContent = fortune.extra;
     card.hidden = false;
     const width = card.offsetWidth || 280;
     const height = card.offsetHeight || 180;
-    card.style.left = Math.min(parentWin.innerWidth - width - 12, Math.max(12, x - width / 2)) + "px";
-    card.style.top = Math.min(parentWin.innerHeight - height - 12, Math.max(72, y + 18)) + "px";
+    if (fortune.sponsored) {
+      card.style.left = Math.max(12, (parentWin.innerWidth - width) / 2) + "px";
+      card.style.top = Math.max(48, (parentWin.innerHeight - height) / 2) + "px";
+    } else {
+      card.style.left = Math.min(parentWin.innerWidth - width - 12, Math.max(12, x - width / 2)) + "px";
+      card.style.top = Math.min(parentWin.innerHeight - height - 12, Math.max(72, y + 18)) + "px";
+    }
   }
   parentDoc.addEventListener("click", function (event) {
     const target = event.target.closest && event.target.closest(".flyer, .flake");
@@ -2434,8 +2524,10 @@ def render_carol_script() -> str:
       const x = rect.left + rect.width / 2;
       const y = rect.top + rect.height / 2;
       target.style.visibility = "hidden";
-      burst(x, y);
-      showFortune(x, y, target.dataset.fortune);
+      const fortuneSlot = target.dataset.fortune;
+      const won = todayFortune(fortuneSlot).sponsored;
+      burst(won ? parentWin.innerWidth / 2 : x, won ? parentWin.innerHeight / 2 : y, won);
+      showFortune(x, y, fortuneSlot);
       parentWin.setTimeout(function () { target.remove(); }, 40);
       return;
     }
@@ -2469,18 +2561,40 @@ def render_hero(today: date, year: int, month: int) -> str:
     )
 
 
-def render_stats(events: list[dict]) -> str:
+def kind_toggle_href(year: int, month: int, selected: list[str], kind: str, day: date | None) -> str:
+    if kind in selected:
+        kinds = [item for item in selected if item != kind]
+    else:
+        kinds = [*selected, kind]
+    order = {name: index for index, name in enumerate(KIND_ORDER)}
+    kinds.sort(key=lambda name: (order.get(name, len(KIND_ORDER)), name))
+    filters = Filters(who=[], kinds=kinds, projects=[], query="", color_mode="근무 상태")
+    return page_href(year, month, filters, day)
+
+
+def render_stats(events: list[dict], year: int, month: int, selected: list[str], day: date | None) -> str:
     counts = Counter(event["kind"] for event in events)
     ordered = [kind for kind in KIND_ORDER if counts[kind]]
     ordered += sorted(kind for kind in counts if kind not in KIND_ORDER)
+    filtering = bool(selected)
     bits = []
     for kind in ordered:
         if not counts[kind]:
             continue
+        checked = kind in selected
+        css = "stat"
+        if filtering and checked:
+            css += " on"
+        elif filtering:
+            css += " off"
         fg, bg = kind_style(kind)
+        action = "해제" if checked else "추가"
         bits.append(
-            f"<span class='stat'><i style='background:{bg};box-shadow:inset 0 0 0 1.5px {fg}'></i>"
-            f"{h(kind)} {counts[kind]}</span>"
+            f"<a class='{css}' href='{h(kind_toggle_href(year, month, selected, kind, day))}' "
+            f"aria-pressed='{'true' if checked else 'false'}' aria-label='{h(kind)} {action}'>"
+            f"<b class='tick' aria-hidden='true'></b>"
+            f"<i style='background:{bg};box-shadow:inset 0 0 0 1.5px {fg}'></i>"
+            f"{h(kind)} {counts[kind]}</a>"
         )
     if not bits:
         return "<span class='stat quiet'>이 달 일정 없음</span>"
@@ -2549,10 +2663,10 @@ def render_cell(
 
 
 def empty_copy(day: date, month_has_events: bool, filters_on: bool) -> tuple[str, str]:
+    if filters_on:
+        return "선택한 종류가 이 날에는 없어요.", "종류 체크를 바꾸면 다른 일정이 보여요."
     if day.month == 12 and day.day == 25:
         return "메리 크리스마스", "오늘은 일정 대신 불을 켜 두었어요."
-    if filters_on and not month_has_events:
-        return "이 날 표시할 일정이 없어요.", "필터를 바꾸면 다른 일정이 보일 수 있어요."
     if not month_has_events and day.month == 12:
         return "이 날 등록된 일정이 없어요.", "아래에서 이 날의 일정을 등록할 수 있어요."
     if not month_has_events:
@@ -2698,6 +2812,8 @@ def render_board(
     view_day: date | None,
     filters: Filters,
     month_has_events: bool,
+    stats_events: list[dict],
+    selected_day: date | None,
 ) -> str:
     weeks = calendar.Calendar(firstweekday=6).monthdatescalendar(year, month)
     by_day = bucket_days(filtered)
@@ -2731,7 +2847,7 @@ def render_board(
         f"<div class='en'>{EN_MONTH[month].upper()}</div>"
         f"<h2>{year}년 {month}월 <em>{count}건</em></h2>"
         "</div>"
-        f"<div class='stats'>{render_stats([event for event in filtered if overlaps_month(event, year, month)])}</div>"
+        f"<div class='stats'>{render_stats([event for event in stats_events if overlaps_month(event, year, month)], year, month, filters.kinds, selected_day)}</div>"
         "</div>"
         f"<div class='cal-scroll'><div class='cal'>{''.join(headers)}{''.join(cells)}</div></div>"
         f"{render_detail(view_day, detail_events, today, month_has_events, filters)}"
@@ -2925,7 +3041,9 @@ def main() -> None:
     with month_col:
         st.selectbox("보는 달", labels, key="month_pick")
 
-    filters = Filters(who=[], kinds=[], projects=[], query="", color_mode="근무 상태")
+    selected_kinds = [kind for kind in KIND_ORDER if kind in st.session_state.kind]
+    selected_kinds += [kind for kind in st.session_state.kind if kind not in selected_kinds]
+    filters = Filters(who=[], kinds=selected_kinds, projects=[], query="", color_mode="근무 상태")
     filtered = [event for event in events if event_matches(event, filters)]
     weeks = calendar.Calendar(firstweekday=6).monthdatescalendar(year, month)
     grid_days = {day for week in weeks for day in week}
@@ -2946,7 +3064,17 @@ def main() -> None:
 
     st.html(
         "<style>" + CSS + "</style><div class='stack'>"
-        + render_board(year, month, filtered, today, view_day, filters, bool(month_events))
+        + render_board(
+            year,
+            month,
+            filtered,
+            today,
+            view_day,
+            filters,
+            bool(raw_month),
+            raw_month,
+            explicit,
+        )
         + "</div>"
     )
     render_register(view_day, date(low, 1, 1), date(high, 12, 31), catalog)
