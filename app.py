@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import calendar
+import csv
 import html
+import io
 import json
 import random
 import re
@@ -52,8 +54,8 @@ KIND_STYLE = {
     "정기미팅": ("#5b21b6", "#ede9fe"),
     "출장": ("#9a3412", "#ffedd5"),
     "연차": ("#854d0e", "#fef3c7"),
-    "반차(오전)": ("#1e40af", "#dbeafe"),
-    "반차(오후)": ("#9d174d", "#fce7f3"),
+    "반차(오전)": ("#854d0e", "#fef3c7"),
+    "반차(오후)": ("#854d0e", "#fef3c7"),
     "예비군": ("#3f3f46", "#e4e4e7"),
     "회식": ("#9f1239", "#ffe4e6"),
     "동아리": ("#065f46", "#d1fae5"),
@@ -619,6 +621,27 @@ class Filters:
 
 def h(value: object) -> str:
     return html.escape("" if value is None else str(value), quote=True)
+
+
+def events_csv(events: list[dict]) -> str:
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["제목", "시작", "끝", "이름", "근무상태", "프로젝트", "내용"])
+    ordered = sorted(events, key=lambda event: (event["start"].isoformat(), event.get("title", "")))
+    for event in ordered:
+        names = [person for person in event["people"] if person != "전부"]
+        if "전부" in event["people"]:
+            names = ["전부", *names]
+        writer.writerow([
+            event.get("title") or "",
+            event["start"].isoformat(),
+            event["end"].isoformat(),
+            ", ".join(names),
+            event.get("kind") or "",
+            ", ".join(event.get("projects") or []),
+            event.get("note") or "",
+        ])
+    return "\ufeff" + buffer.getvalue()
 
 
 def load_bundle() -> list[dict]:
@@ -2200,6 +2223,14 @@ def main() -> None:
             len(raw_month),
         )
         + "</div>"
+    )
+    st.download_button(
+        "전체 일정 CSV 내려받기",
+        data=events_csv(events),
+        file_name="전체일정.csv",
+        mime="text/csv",
+        key="download_all_events",
+        width="content",
     )
     edit_id = st.session_state.get("edit_id") or ""
     if edit_id and any(event["id"] == edit_id for event in events):
