@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import calendar
 import csv
 import html
@@ -41,6 +42,7 @@ KIND_ORDER = [
     "연차",
     "반차(오전)",
     "반차(오후)",
+    "공가(건강검진 등)",
     "예비군",
     "회식",
     "동아리",
@@ -56,6 +58,7 @@ KIND_STYLE = {
     "연차": ("#854d0e", "#fef3c7"),
     "반차(오전)": ("#854d0e", "#fef3c7"),
     "반차(오후)": ("#854d0e", "#fef3c7"),
+    "공가(건강검진 등)": ("#1e3a8a", "#dbeafe"),
     "예비군": ("#3f3f46", "#e4e4e7"),
     "회식": ("#9f1239", "#ffe4e6"),
     "동아리": ("#065f46", "#d1fae5"),
@@ -144,7 +147,57 @@ button[data-testid="stExpandSidebarButton"] {
   font-weight: 700 !important;
 }
 
-.flake, .sleigh, .flyer, .garland { pointer-events: none; }
+.garland, .sleigh { pointer-events: none; }
+.flake, .flyer { pointer-events: auto; cursor: pointer; }
+.flake::after, .flyer::after { content: ""; position: absolute; inset: -12px; }
+.flyer:hover, .flake:hover { filter: drop-shadow(0 0 10px rgba(224, 163, 26, .95)); }
+.burst { position: fixed; z-index: 110; width: 0; height: 0; pointer-events: none; }
+.burst i {
+  position: absolute; left: 0; top: 0; width: 9px; height: 9px; margin: -4px 0 0 -4px;
+  border-radius: 50%; animation: burst .65s ease-out forwards;
+}
+.burst b {
+  position: absolute; left: 0; top: 0; color: #9f1239; font-size: 22px; font-weight: 900;
+  animation: bang .7s ease-out forwards; text-shadow: 0 2px 0 #fff;
+}
+@keyframes burst {
+  to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; }
+}
+@keyframes bang {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(.5); }
+  35% { opacity: 1; transform: translate(-50%, -80%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
+}
+.fortune {
+  position: fixed; z-index: 120; width: min(340px, calc(100vw - 24px));
+  max-height: min(460px, calc(100vh - 96px)); overflow: auto;
+  padding: 16px 16px 14px; border-radius: 22px; color: #1c1917;
+  background:
+    radial-gradient(120px 60px at 100% 0%, #ffe4e6, transparent 72%),
+    linear-gradient(180deg, #fffdf8, #fff6ea);
+  border: 1px solid rgba(255, 255, 255, .94);
+  box-shadow: 0 18px 40px rgba(90, 30, 20, .18);
+}
+.fortune[hidden] { display: none !important; }
+.fortune-kicker { margin: 0; color: #9f1239; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.fortune-when { margin: 4px 0 0; color: #a8a29e; font-size: 12px; font-weight: 700; }
+.fortune-title {
+  margin: 8px 0 6px; font-family: "Song Myung", "Hahmlet", serif;
+  font-size: 24px; font-weight: 400; line-height: 1.25; color: #143d2c;
+}
+.fortune-body { margin: 0; font-size: 14px; line-height: 1.55; font-weight: 600; }
+.fortune-lines { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.fortune-lines li {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px;
+  align-items: start; font-size: 13px; line-height: 1.45; font-weight: 600;
+}
+.fortune-lines b { color: #9f1239; font-size: 11px; letter-spacing: .02em; padding-top: 2px; }
+.fortune-extra { margin: 10px 0 0; color: #9f1239; font-size: 12px; font-weight: 800; line-height: 1.45; }
+.fortune-close {
+  position: absolute; top: 10px; right: 10px; width: 28px; height: 28px;
+  border: 0; border-radius: 999px; background: #fff; color: #9f1239; cursor: pointer;
+  font-weight: 800; box-shadow: inset 0 0 0 1px rgba(159, 18, 57, .16);
+}
 .flake {
   position: fixed;
   top: -16px;
@@ -187,6 +240,18 @@ button[data-testid="stExpandSidebarButton"] {
 .flyer .face { display: inline-block; }
 .flyer.east .face { transform: scaleX(-1); }
 .flyer.convoy { letter-spacing: .08em; }
+.flyer.photo {
+  border-radius: 7px;
+  overflow: hidden;
+  background: #fff;
+}
+.flyer.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
 .rudolph { position: relative; display: inline-block; }
 .rudolph i {
   position: absolute;
@@ -235,6 +300,92 @@ button[data-testid="stExpandSidebarButton"] {
 }
 
 .hero { position: relative; z-index: 40; display: flex; flex-direction: column; margin: 0 0 6px; }
+.carol {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  grid-template-areas:
+    "top list"
+    "now list"
+    "bar list"
+    "time list"
+    "controls list"
+    "credit list";
+  column-gap: 22px;
+  align-items: start;
+  padding: 16px 18px 12px;
+  border-radius: 26px;
+  background:
+    radial-gradient(140px 70px at 100% 0%, #ffe4e6, transparent 70%),
+    linear-gradient(180deg, #fffdf8, #fff4ea);
+  border: 1px solid rgba(255, 255, 255, .92);
+  box-shadow:
+    0 16px 30px rgba(90, 48, 18, .1),
+    inset 0 0 0 1px rgba(150, 90, 30, .08);
+  color: #1c1917;
+}
+.carol-top { grid-area: top; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.carol-now { grid-area: now; }
+.carol-bar { grid-area: bar; }
+.carol-time { grid-area: time; }
+.carol-controls { grid-area: controls; }
+.carol-list { grid-area: list; }
+.carol-credit { grid-area: credit; }
+.carol-kicker {
+  color: #9f1239; font-size: 11px; font-weight: 800; letter-spacing: .18em;
+}
+.carol-heading {
+  margin: 1px 0 0;
+  font-family: "Song Myung", "Hahmlet", serif;
+  font-size: 28px; font-weight: 400; line-height: 1.1; color: #143d2c;
+}
+.carol-fold {
+  border: 0; background: #fff; color: #9f1239; width: 32px; height: 32px;
+  border-radius: 999px; font-weight: 800; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(159, 18, 57, .16);
+}
+.carol-now {
+  margin: 10px 0 6px; font-weight: 800; font-size: 14px; color: #143d2c;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.carol-now small { display: block; margin-top: 1px; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.carol-bar {
+  height: 6px; border-radius: 99px; background: rgba(159, 18, 57, .12); cursor: pointer; overflow: hidden;
+}
+.carol-bar i { display: block; height: 100%; width: 0; background: #9f1239; border-radius: inherit; }
+.carol-time { display: flex; justify-content: space-between; margin-top: 4px; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.carol-controls { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+.carol-controls button {
+  width: 36px; height: 36px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #fff; color: #143d2c; font-size: 14px;
+  box-shadow: inset 0 0 0 1px rgba(20, 61, 44, .12);
+}
+.carol-controls button.play { width: 44px; background: #9f1239; color: #fffdf8; box-shadow: none; font-size: 16px; }
+.carol-list {
+  list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px; align-content: start;
+}
+.carol-list button {
+  width: 100%; text-align: left; border: 0; cursor: pointer;
+  padding: 8px 10px; border-radius: 14px; color: #1c1917;
+  background: rgba(255, 255, 255, .62);
+}
+.carol-list button.on { background: #fef3c7; }
+.carol-list b { display: block; font-size: 13px; }
+.carol-list span { display: block; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.carol-credit { margin: 8px 2px 0; color: #a8a29e; font-size: 10px; line-height: 1.4; }
+.carol-credit a { color: #9f1239; text-decoration: none; font-weight: 700; }
+.carol.is-collapsed { display: flex; }
+.carol.is-collapsed .carol-now,
+.carol.is-collapsed .carol-bar,
+.carol.is-collapsed .carol-time,
+.carol.is-collapsed .carol-controls,
+.carol.is-collapsed .carol-list,
+.carol.is-collapsed .carol-credit { display: none; }
 .brand {
   display: flex;
   align-items: center;
@@ -594,6 +745,12 @@ section[data-testid="stMain"] [data-testid="stTextInput"] input {
   font-size: 22px; font-weight: 700; letter-spacing: -.02em;
 }
 
+@media (max-width: 800px) {
+  .carol {
+    grid-template-columns: 1fr;
+    grid-template-areas: "top" "now" "bar" "time" "controls" "list" "credit";
+  }
+}
 @media (max-width: 720px) {
   .brand { padding-right: 16px; }
   .brand-aside { display: none; }
@@ -1092,6 +1249,23 @@ def commit_new_project(catalog: Catalog) -> Catalog:
     return catalog
 
 
+def project_optional(kind: str | None) -> bool:
+    return kind in {"연차", "반차(오전)", "반차(오후)"}
+
+
+def align_range(prefix: str) -> None:
+    start_key, end_key = f"{prefix}_start", f"{prefix}_end"
+    if start_key not in st.session_state or end_key not in st.session_state:
+        return
+    try:
+        start = coerce_date(st.session_state[start_key])
+        end = coerce_date(st.session_state[end_key])
+    except (TypeError, ValueError):
+        return
+    if end < start:
+        st.session_state[end_key] = start
+
+
 def registration_gaps(catalog: Catalog, prefix: str = "reg") -> list[str]:
     gaps = []
     people = [person for person in catalog.form_people if person in (st.session_state.get(f"{prefix}_people") or [])]
@@ -1108,7 +1282,7 @@ def registration_gaps(catalog: Catalog, prefix: str = "reg") -> list[str]:
     if start is None or end is None or end < start:
         gaps.append("날짜")
     projects = [project for project in catalog.projects if project in (st.session_state.get(f"{prefix}_projects") or [])]
-    if not projects:
+    if not projects and not project_optional(kind):
         gaps.append("프로젝트")
     return gaps
 
@@ -1126,6 +1300,7 @@ def commit_new_event(catalog: Catalog) -> bool:
         return False
     people = [person for person in catalog.form_people if person in st.session_state.reg_people]
     projects = [project for project in catalog.projects if project in st.session_state.reg_projects]
+    align_range("reg")
     start = coerce_date(st.session_state.reg_start)
     end = coerce_date(st.session_state.reg_end)
     gaps = registration_gaps(catalog)
@@ -1210,7 +1385,9 @@ def commit_pending_edit(catalog: Catalog) -> bool:
     projects = [project for project in pending["projects"] if project in catalog.projects]
     start = coerce_date(pending["start"])
     end = coerce_date(pending["end"])
-    if kind not in catalog.kinds or not people or not projects or end < start:
+    if end < start:
+        end = start
+    if kind not in catalog.kinds or not people or (not projects and not project_optional(kind)):
         st.session_state._form_error = "일정을 다시 수정해 주세요."
         return False
     title = compose_title(kind, people, projects)
@@ -1266,6 +1443,7 @@ def edit_event_dialog(event_id: str) -> None:
     sanitize_choice("edit_people", people_options)
     sanitize_choice("edit_projects", project_options)
     sanitize_choice("edit_kind", catalog.kinds, event["kind"])
+    align_range("edit")
     low, high = year_bounds(date.today())
     first_day = min(date(low, 1, 1), event["start"])
     last_day = max(date(high, 12, 31), event["end"])
@@ -1280,11 +1458,13 @@ def edit_event_dialog(event_id: str) -> None:
     if people_error:
         st.caption(people_error)
     st.selectbox("근무상태", catalog.kinds, key="edit_kind")
+    edit_start_day = coerce_date(st.session_state.edit_start)
+    end_floor = min(max(first_day, edit_start_day), last_day)
     start_col, end_col = st.columns(2)
     with start_col:
         st.date_input("시작", key="edit_start", min_value=first_day, max_value=last_day, format="YYYY-MM-DD")
     with end_col:
-        st.date_input("끝", key="edit_end", min_value=first_day, max_value=last_day, format="YYYY-MM-DD")
+        st.date_input("끝", key="edit_end", min_value=end_floor, max_value=last_day, format="YYYY-MM-DD")
     st.multiselect(
         "프로젝트",
         project_options,
@@ -1312,7 +1492,10 @@ def edit_event_dialog(event_id: str) -> None:
         if st.button("제거", key="edit_delete", width="stretch"):
             st.session_state._edit_confirm = event["id"]
     if gaps:
-        st.caption("성함, 근무상태, 날짜, 프로젝트를 모두 입력하면 수정할 수 있어요.")
+        if project_optional(st.session_state.get("edit_kind")):
+            st.caption("성함, 근무상태, 날짜를 입력하면 수정할 수 있어요. 연차와 반차는 프로젝트가 없어도 돼요.")
+        else:
+            st.caption("성함, 근무상태, 날짜, 프로젝트를 모두 입력하면 수정할 수 있어요.")
     if st.session_state.get("_edit_confirm") == event["id"]:
         st.warning("이 일정을 달력에서 제거할까요?")
         if st.button("제거하기", key="edit_delete_confirm", type="primary", width="stretch"):
@@ -1333,6 +1516,7 @@ def render_register(day: date | None, first_day: date, last_day: date, catalog: 
     sanitize_choice("reg_people", catalog.form_people)
     sanitize_choice("reg_projects", catalog.projects)
     sanitize_choice("reg_kind", catalog.kinds, "연차")
+    align_range("reg")
     with st.container(border=True):
         st.markdown(
             "<div class='reg-kicker'>일정 등록</div>"
@@ -1369,6 +1553,8 @@ def render_register(day: date | None, first_day: date, last_day: date, catalog: 
         with date_label:
             st.markdown("<div class='prop-label'>날짜</div>", unsafe_allow_html=True)
         with date_field:
+            start_day = coerce_date(st.session_state.reg_start)
+            end_floor = min(max(first_day, start_day), last_day)
             start_col, end_col = st.columns(2)
             with start_col:
                 st.date_input(
@@ -1382,7 +1568,7 @@ def render_register(day: date | None, first_day: date, last_day: date, catalog: 
                 st.date_input(
                     "끝",
                     key="reg_end",
-                    min_value=first_day,
+                    min_value=end_floor,
                     max_value=last_day,
                     format="YYYY-MM-DD",
                 )
@@ -1409,7 +1595,10 @@ def render_register(day: date | None, first_day: date, last_day: date, catalog: 
                 st.session_state._save_event = True
                 st.rerun()
         if gaps:
-            st.caption("성함, 근무상태, 날짜, 프로젝트를 모두 입력하면 등록할 수 있어요.")
+            if project_optional(st.session_state.get("reg_kind")):
+                st.caption("성함, 근무상태, 날짜를 입력하면 등록할 수 있어요. 연차와 반차는 프로젝트가 없어도 돼요.")
+            else:
+                st.caption("성함, 근무상태, 날짜, 프로젝트를 모두 입력하면 등록할 수 있어요.")
         if st.session_state.get("_copy_notice"):
             render_copy_notice(st.session_state._copy_notice)
 
@@ -1588,6 +1777,36 @@ def edit_href(filters: Filters, day: date, event_id: str) -> str:
 
 
 ORNAMENTS = ["🎁", "⭐", "🔔", "🎀", "🍬", "🧦", "✨", "🎄", "🌟", "🕯️", "🎊", "❄️"]
+FLOATERS = ["sweater.webp", "puppy.webp", "monkey.webp", "cat.webp", "smile.webp", "santa.webp"]
+FLOATER_SIZE = 26
+
+
+def floater_uri(name: str) -> str:
+    raw = (Path(__file__).resolve().parent / "assets" / "floaters" / name).read_bytes()
+    return "data:image/webp;base64," + base64.b64encode(raw).decode("ascii")
+
+
+def render_photo_flyers(start: int) -> str:
+    rng = random.Random(20261226)
+    bits = []
+    for index, name in enumerate(FLOATERS):
+        direction = "east" if index % 2 == 0 else "west"
+        bits.append(
+            "<div class='flyer photo {direction}' role='button' data-fortune='{slot}' aria-label='장식을 잡아 오늘의 운세 보기' "
+            "style='top:{top:.1f}%;animation-duration:{dur:.1f}s;"
+            "animation-delay:{delay:.1f}s;width:{size}px;height:{size}px;--bob:{bob}px'>"
+            "<img src='{src}' alt=''></div>".format(
+                direction=direction,
+                top=6 + index * 14.5,
+                dur=rng.uniform(18, 32),
+                delay=rng.uniform(-32, 0),
+                size=FLOATER_SIZE,
+                bob=rng.randint(12, 28) * (1 if index % 2 == 0 else -1),
+                src=floater_uri(name),
+                slot=start + index,
+            )
+        )
+    return "".join(bits)
 
 
 def render_flyers() -> str:
@@ -1613,15 +1832,17 @@ def render_flyers() -> str:
         ),
     ]
     bits = []
-    for direction, top, duration, delay, size, bob, glyph in pieces:
+    for index, (direction, top, duration, delay, size, bob, glyph) in enumerate(pieces):
         bits.append(
-            f"<div class='flyer {direction}' style='top:{top}%;animation-duration:{duration}s;"
+            f"<div class='flyer {direction}' role='button' data-fortune='{index}' aria-label='장식을 잡아 오늘의 운세 보기' "
+            f"style='top:{top}%;animation-duration:{duration}s;"
             f"animation-delay:{delay}s;font-size:{size}px;--bob:{bob}px'>{glyph}</div>"
         )
     for index, glyph in enumerate(ORNAMENTS):
         direction = "east" if index % 2 == 0 else "west"
         bits.append(
-            "<div class='flyer {direction}' style='top:{top:.1f}%;animation-duration:{dur:.1f}s;"
+            "<div class='flyer {direction}' role='button' data-fortune='{slot}' aria-label='장식을 잡아 오늘의 운세 보기' "
+            "style='top:{top:.1f}%;animation-duration:{dur:.1f}s;"
             "animation-delay:{delay:.1f}s;font-size:{size}px;--bob:{bob}px'>"
             "<span class='face'>{glyph}</span></div>".format(
                 direction=direction,
@@ -1631,9 +1852,10 @@ def render_flyers() -> str:
                 size=rng.choice([15, 17, 18, 20, 22, 26]),
                 bob=rng.randint(10, 34) * (1 if index % 2 == 0 else -1),
                 glyph=glyph,
+                slot=len(pieces) + index,
             )
         )
-    return "".join(bits)
+    return "".join(bits) + render_photo_flyers(len(pieces) + len(ORNAMENTS))
 
 
 def render_flakes() -> str:
@@ -1642,7 +1864,8 @@ def render_flakes() -> str:
     for index in range(16):
         emoji = index % 7 == 0
         bits.append(
-            "<span class='flake{emoji}' style='left:{left:.1f}%;animation-duration:{dur:.1f}s;"
+            "<span class='flake{emoji}' role='button' data-fortune='{slot}' aria-label='눈송이를 잡아 오늘의 운세 보기' "
+            "style='left:{left:.1f}%;animation-duration:{dur:.1f}s;"
             "animation-delay:{delay:.1f}s;width:{size}px;height:{size}px;opacity:{opacity:.2f};"
             "--drift:{drift}px'>{char}</span>".format(
                 emoji=" emoji" if emoji else "",
@@ -1653,6 +1876,7 @@ def render_flakes() -> str:
                 opacity=rng.uniform(0.5, 0.95),
                 drift=rng.randint(-36, 48),
                 char="❄" if emoji else "",
+                slot=len(ORNAMENTS) + len(FLOATERS) + 2 + index,
             )
         )
     return "".join(bits)
@@ -1715,10 +1939,523 @@ def holiday_pills(today: date) -> str:
     return "<div class='count-row'>" + "".join(pills) + "</div>"
 
 
+FORTUNES = [
+    {
+        "title": "반짝이는 하루",
+        "body": "거창한 계획보다 먼저 입을 여는 쪽이 분위기를 가져갑니다. 시작이 오늘의 절반입니다.",
+        "work": "공유만 미뤄 둔 결과를 오전에 올리면 피드백이 빨리 돌아옵니다.",
+        "people": "말수가 적은 동료에게 근황을 물어 보세요. 도움이 되는 이야기가 나옵니다.",
+        "mind": "잘한 일 한 줄을 적어 두면 저녁 기분이 달라집니다.",
+    },
+    {
+        "title": "가벼운 짐",
+        "body": "할 일 목록이 실제보다 무겁게 느껴집니다. 하나를 끝내면 나머지가 작아 보입니다.",
+        "work": "10분짜리 일부터 치우세요. 큰일은 그다음에 손이 갑니다.",
+        "people": "부탁을 받으면 범위를 먼저 물어보세요. 다 하겠다고 하면 저녁이 없어집니다.",
+        "mind": "끝낸 항목을 지우는 맛이 오늘의 보상입니다.",
+    },
+    {
+        "title": "같이 가는 길",
+        "body": "혼자 붙들면 제자리입니다. 막힌 지점을 한 문장으로 말하면 길이 열립니다.",
+        "work": "어디가 막혔는지 적어서 물어보세요. 막연한 질문에는 막연한 답이 옵니다.",
+        "people": "도움을 청해도 민폐가 되지 않습니다. 설명하는 사람도 정리가 됩니다.",
+        "mind": "모른다는 말은 약점이 아니라 시간을 아끼는 말입니다.",
+    },
+    {
+        "title": "오전 집중",
+        "body": "머리가 맑은 시간이 짧습니다. 가장 어려운 조각은 오전에 넣으세요.",
+        "work": "회의 전 25분만 알림을 끄면 초안이 나옵니다.",
+        "people": "조용히 상의할 일은 사람이 모이기 전, 점심 이전이 좋습니다.",
+        "mind": "오후에 처져도 실패한 게 아닙니다. 어려운 부분은 이미 넘긴 겁니다.",
+    },
+    {
+        "title": "문 앞의 소식",
+        "body": "기다리던 답이 생각지 않은 자리에서 도착할 수 있습니다. 편지함과 채팅을 한 번씩만 보세요.",
+        "work": "오래 멈춘 대화에 짧은 후속을 달면 일이 다시 움직입니다.",
+        "people": "먼저 안부를 보낸 사람이 좋은 소식을 같이 가져옵니다.",
+        "mind": "늦은 답은 거절이 아닙니다. 오늘은 한 번 더 기다려도 됩니다.",
+    },
+    {
+        "title": "건네는 손",
+        "body": "큰 호의보다 작은 수고가 오래 남습니다. 자리, 링크, 자료 하나면 충분합니다.",
+        "work": "다른 사람 문서의 빠진 링크를 고쳐 주면 신뢰가 쌓입니다.",
+        "people": "고마움을 마음속에만 두지 마세요. 오늘 안에 한 줄로 보내세요.",
+        "mind": "받은 호의를 바로 갚으려 애쓰지 않아도 됩니다.",
+    },
+    {
+        "title": "풀리는 말",
+        "body": "어색했던 이야기가 오늘은 부드럽게 나갑니다. 미뤄 둔 주제를 짧게 꺼내 보세요.",
+        "work": "의견이 다를 때는 결론보다 이유를 먼저 말하면 회의가 짧아집니다.",
+        "people": "오해가 있던 사람과는 변명 대신 사실 하나를 확인하세요.",
+        "mind": "하고 싶은 말을 다 할 필요는 없습니다. 핵심 하나면 됩니다.",
+    },
+    {
+        "title": "스치는 별",
+        "body": "엉뚱한 생각이 오늘은 쓸모가 있습니다. 바로 만들지 말고 제목만 남겨 두세요.",
+        "work": "새 기능 대신, 지금 일의 불편 하나를 적으면 다음 회의 안건이 됩니다.",
+        "people": "아직 거친 생각은 한 사람에게만 보여 주세요.",
+        "mind": "모든 생각을 실행할 필요는 없습니다. 보관이 오늘의 할 일입니다.",
+    },
+    {
+        "title": "숨 고르기",
+        "body": "한 박자 쉬는 날이 결과를 지킵니다. 무리한 일정은 내일로 넘기세요.",
+        "work": "마감이 없는 일은 끝내지 않아도 됩니다. 어디까지 했는지만 적으세요.",
+        "people": "피곤한 티를 숨기지 마세요. 짧게 말해야 상대도 맞춰 줍니다.",
+        "mind": "따뜻한 잔 하나가 약입니다. 스스로를 몰아세우지 마세요.",
+    },
+    {
+        "title": "도착하는 썰매",
+        "body": "일이 잘 굴러갑니다. 새로 싣지 말고, 이미 움직인 것을 도착시키세요.",
+        "work": "검토 요청과 제목 정리처럼 마지막 10%를 끝내면 체감이 큽니다.",
+        "people": "진행을 먼저 알리면 재촉이 줄어듭니다.",
+        "mind": "빠른 것과 성급한 것은 다릅니다. 확인 한 번은 속도를 깎지 않습니다.",
+    },
+    {
+        "title": "드러나는 장점",
+        "body": "당연하게 해 오던 일이 오늘은 눈에 띕니다. 겸손 뒤에 숨기지 마세요.",
+        "work": "맡은 범위를 분명히 말하면 일이 새지 않고 공도 돌아옵니다.",
+        "people": "칭찬에는 아니에요 대신 고마워요로 답하세요.",
+        "mind": "남과 비교하는 순간 오늘의 빛이 줄어듭니다.",
+    },
+    {
+        "title": "촛불 아래",
+        "body": "답이 안 보일 때는 자료를 더 찾기보다 이미 있는 것을 펼치세요.",
+        "work": "문서와 대화 기록을 시간순으로만 다시 봐도 구멍이 보입니다.",
+        "people": "정리가 끝난 뒤에 사람을 부르세요. 중간에 부르면 둘 다 흩어집니다.",
+        "mind": "서두름이 오늘의 실수 원인입니다. 한 템포만 늦추세요.",
+    },
+    {
+        "title": "주머니 사정",
+        "body": "기분으로 지갑을 열기 쉽습니다. 작은 즐거움은 괜찮고, 큰 결제는 하룻밤 재우세요.",
+        "work": "도구를 새로 사기 전에 이미 있는 기능부터 확인하세요.",
+        "people": "밥값은 나눠 내는 쪽이 마음이 편합니다.",
+        "mind": "일 하나를 끝낸 뒤에 간식을 고르면 소비가 보상이 되지 않습니다.",
+    },
+    {
+        "title": "다른 골목",
+        "body": "같은 자리, 같은 순서에 갇혀 있습니다. 경로를 하나만 바꾸면 생각이 트입니다.",
+        "work": "늘 쓰던 문서 대신 빈 페이지에 다시 써 보세요. 빠진 문장이 나옵니다.",
+        "people": "점심을 다른 사람과 먹거나, 혼자라면 짧게 걸으며 드세요.",
+        "mind": "변화가 거창할 필요 없습니다. 자리만 옮겨도 됩니다.",
+    },
+    {
+        "title": "한 상",
+        "body": "같이 먹는 시간이 회의보다 많은 것을 풀어 줍니다.",
+        "work": "결정이 필요한 안건은 식탁에서 꺼내지 마세요. 밥 다음 5분이 더 정확합니다.",
+        "people": "식사 자리에서는 전화기를 뒤집어 두세요.",
+        "mind": "혼밥이어도 괜찮습니다. 맛을 느끼면 그게 휴식입니다.",
+    },
+    {
+        "title": "작은 실수",
+        "body": "오타나 빠진 사람이 나올 수 있습니다. 수습은 빠르니 숨기지 마세요.",
+        "work": "보내기 전에 받는 사람과 날짜만 다시 보세요.",
+        "people": "잘못은 사실, 영향, 고친 시각. 세 줄이면 됩니다.",
+        "mind": "실수 하나를 하루 전체로 키우지 마세요.",
+    },
+    {
+        "title": "괜찮은 거절",
+        "body": "경계를 그어도 관계가 상하지 않습니다. 애매하게 끌면 내일 더 어렵습니다.",
+        "work": "범위 밖 부탁에는 지금은 여기까지라고 선을 그으세요.",
+        "people": "거절 뒤에 대안을 하나만 주면 차갑지 않습니다.",
+        "mind": "모두를 만족시키는 답이 오늘의 목표는 아닙니다.",
+    },
+    {
+        "title": "불을 끄는 시간",
+        "body": "저녁까지 끌면 품질이 떨어집니다. 끝낼 시각을 미리 적으세요.",
+        "work": "오늘 못 끝내는 일은 내일의 첫 문장으로 남겨 두세요.",
+        "people": "급하지 않은 늦은 메시지는 아침으로 미루세요.",
+        "mind": "쉬는 시간도 일정입니다. 빈칸을 남기세요.",
+    },
+    {
+        "title": "목과 눈",
+        "body": "몸은 이미 신호를 보내고 있습니다. 성과보다 컨디션을 먼저 보세요.",
+        "work": "한 시간마다 화면에서 눈을 떼고 물을 한 잔 비우세요.",
+        "people": "예민한 날은 회의에서 듣는 쪽이 더 정확합니다.",
+        "mind": "어깨가 무거우면 버티지 마세요. 일찍 끊는 것이 내일의 집중입니다.",
+    },
+    {
+        "title": "오래된 이름",
+        "body": "오래 연락하지 않은 사람이 떠오릅니다. 용건 없는 안부도 좋은 날입니다.",
+        "work": "예전 결정의 이유를 아는 사람에게 물으면 헤매는 시간이 줍니다.",
+        "people": "긴 편지보다 기억나는 장면 한 줄이 낫습니다.",
+        "mind": "답이 없어도 재촉하지 마세요. 보낸 마음이 남습니다.",
+    },
+    {
+        "title": "익숙한 도구",
+        "body": "새것을 찾을 때가 아닙니다. 이미 켜 둔 도구의 숨은 기능이 시간을 아껴 줍니다.",
+        "work": "같은 클릭을 세 번 하면 단축키나 서식으로 바꾸세요.",
+        "people": "요령은 팀 채널에 한 줄로 공유하세요. 혼자 두면 사라집니다.",
+        "mind": "도구를 갈아타고 싶은 마음은 일이 어려울 때 옵니다. 오늘은 그 마음을 의심하세요.",
+    },
+    {
+        "title": "한 문장",
+        "body": "말이 많아질수록 요지가 흐립니다. 회의 전에 결론 한 문장을 적으세요.",
+        "work": "자료는 세 장보다 한 장이 더 잘 전달됩니다.",
+        "people": "발언 순서를 양보하면, 나중에 한 문장이 더 오래 남습니다.",
+        "mind": "이해받지 못한 것 같아도 한 문장은 도착해 있을 수 있습니다.",
+    },
+    {
+        "title": "한 박자 늦추기",
+        "body": "감정은 빠르고 사실은 느린 날입니다. 답장을 바로 보내지 마세요.",
+        "work": "날카로운 코멘트는 30분 뒤에 다시 읽고 보내세요.",
+        "people": "짧은 답이 무관심은 아닐 수 있습니다. 상대의 상황을 한 번 더 생각하세요.",
+        "mind": "물 한 잔이 문장을 부드럽게 바꿉니다.",
+    },
+    {
+        "title": "이미 해 둔 일",
+        "body": "새로 시작할 필요 없이, 지난주에 해 둔 일이 오늘 인정받습니다.",
+        "work": "끝난 작업의 링크를 다시 공유하세요. 사람들은 찾아내지 못합니다.",
+        "people": "같이 한 사람의 이름을 빼먹지 마세요. 공이 정확해야 다음이 쉽습니다.",
+        "mind": "보여 주는 것은 자랑이 아닙니다. 일이 묻히지 않게 하는 절차입니다.",
+    },
+    {
+        "title": "가벼운 농담",
+        "body": "분위기가 살짝 굳어 있습니다. 상황을 부드럽게 받는 한 마디면 됩니다.",
+        "work": "황당한 오류를 같이 웃을 거리로 바꾸면 수정이 빨라집니다.",
+        "people": "놀림은 피하세요. 오늘은 같이 웃는 농담만 안전합니다.",
+        "mind": "웃음 뒤에 할 일을 잊지 않으면 가벼움이 무르지 않습니다.",
+    },
+    {
+        "title": "책상 한 구석",
+        "body": "정리가 생각의 자리를 만듭니다. 전체를 비우지 말고 손 닿는 곳만 치우세요.",
+        "work": "파일 이름을 날짜와 내용으로 다시 붙이면 내일의 자신이 편해집니다.",
+        "people": "공용 문서의 오래된 초안은 지우기 전에 물어보세요.",
+        "mind": "깨끗한 화면보다, 지금 볼 것만 남기는 쪽이 마음이 편합니다.",
+    },
+    {
+        "title": "창밖 공기",
+        "body": "생각이 방 안에서 맴돕니다. 밖에 5분만 나가도 문장이 달라집니다.",
+        "work": "막힌 문제는 자리로 돌아오기 전에 한 줄로 중얼거려 보세요.",
+        "people": "걸으며 나눈 이야기가 회의실보다 솔직합니다.",
+        "mind": "어깨를 한 번 펴는 것만으로 숨이 깊어집니다.",
+    },
+    {
+        "title": "여유 있는 약속",
+        "body": "시간은 예상보다 더 걸립니다. 약속은 앞당기고 일정은 한 칸 비우세요.",
+        "work": "연속 회의 사이에는 이동과 메모 시간을 넣으세요.",
+        "people": "늦을 것 같으면 일찍 말하세요. 도착 후의 사과보다 짧고 따뜻합니다.",
+        "mind": "서두르다 빠뜨릴 자료와 인사를 한 번만 떠올리세요.",
+    },
+    {
+        "title": "묻는 용기",
+        "body": "아는 척이 오늘 가장 먼 길입니다. 기초처럼 보이는 질문이 핵심을 엽니다.",
+        "work": "용어 하나를 확인하면 잘못된 방향으로 가던 일이 멈춥니다.",
+        "people": "질문 앞에 잠깐만을 붙이면 상대도 설명을 정리할 시간을 갖습니다.",
+        "mind": "늦게 묻는 것이 민망할 뿐, 묻는 것 자체는 민망한 일이 아닙니다.",
+    },
+    {
+        "title": "닫는 날",
+        "body": "새 일을 벌리면 연말이 더 무거워집니다. 열린 항목을 닫는 데 쓰세요.",
+        "work": "진행 중으로만 남은 일은 끝내거나, 다음 담당과 날짜를 적으세요.",
+        "people": "마무리를 같이 확인할 사람을 한 명 정하세요.",
+        "mind": "못 닫은 일은 실패가 아닙니다. 다음 달의 첫 줄로 남기면 됩니다.",
+    },
+    {
+        "title": "조용한 복",
+        "body": "큰 이벤트 없는 하루가 사실 가장 좋은 운입니다. 잔잔함을 심심하다고 깨지 마세요.",
+        "work": "평소 속도면 오류가 적습니다. 의욕이 나도 범위를 늘리지 마세요.",
+        "people": "특별한 말이 없어도 같이 있는 시간으로 충분합니다.",
+        "mind": "평범한 하루를 보냈다 해도, 그것만으로 잘 보낸 겁니다.",
+    },
+]
+LUCKY_COLORS = ["산타 빨강", "루돌프 코", "트리 초록", "금색", "아이보리", "눈빛", "따뜻한 밤색", "눈 위 파랑"]
+LUCKY_BITS = ["창가 자리", "따뜻한 차", "손글씨 메모", "이어폰", "간식 하나", "일찍 나온 점심", "산책 5분", "빨간 펜", "짧은 낮잠", "좋아하는 노래"]
+
+
+CAROLS = [
+    ("징글벨", "Jingle Bells", "https://upload.wikimedia.org/wikipedia/commons/4/4d/Jingle_Bells_%28ISRC_USUAN1100187%29.mp3"),
+    ("메리 크리스마스", "We Wish You a Merry Christmas", "https://upload.wikimedia.org/wikipedia/commons/a/a6/We_Wish_you_a_Merry_Christmas_%28ISRC_USUAN1100369%29.mp3"),
+    ("고요한 밤 거룩한 밤", "Silent Night", "https://upload.wikimedia.org/wikipedia/commons/0/0f/Silent_Night_%28ISRC_USUAN1100075%29.mp3"),
+    ("오 크리스마스 트리", "O Christmas Tree", "https://upload.wikimedia.org/wikipedia/commons/9/99/Oh%2C_Christmas_Tree_%28ISRC_USUAN1100366%29.mp3"),
+    ("덱 더 홀스", "Deck the Halls", "https://upload.wikimedia.org/wikipedia/commons/a/a6/Deck_the_Halls_A_%28ISRC_USUAN1100263%29.mp3"),
+    ("굴뚝 위의 산타", "Up on the Housetop", "https://upload.wikimedia.org/wikipedia/commons/3/35/Up_on_a_Housetop_%28ISRC_USUAN1100365%29.mp3"),
+    ("호두까기 인형", "Dance of the Sugar Plum Fairy", "https://upload.wikimedia.org/wikipedia/commons/d/d1/Dance_of_the_Sugar_Plum_Fairy_%28ISRC_USUAN1100625%29.mp3"),
+    ("천사들의 노래", "Angels We Have Heard on High", "https://upload.wikimedia.org/wikipedia/commons/2/2f/Angels_We_Have_Heard_on_High_%28ISRC_USUAN1100329%29.mp3"),
+]
+
+
+def render_carol_script() -> str:
+    payload = json.dumps(
+        [{"title": title, "english": english, "url": url} for title, english, url in CAROLS],
+        ensure_ascii=False,
+    )
+    fortunes = json.dumps(FORTUNES, ensure_ascii=False)
+    colors = json.dumps(LUCKY_COLORS, ensure_ascii=False)
+    bits = json.dumps(LUCKY_BITS, ensure_ascii=False)
+    return """
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+(function () {
+  const parentWin = window.parent;
+  const parentDoc = parentWin.document;
+  const tracks = __TRACKS__;
+  const frame = window.frameElement;
+  if (frame) {
+    frame.style.display = "none";
+    const box = frame.parentElement;
+    if (box) {
+      box.style.height = "0px";
+      box.style.minHeight = "0px";
+      box.style.margin = "0";
+      box.style.padding = "0";
+      box.style.overflow = "hidden";
+    }
+  }
+  const host = parentDoc.querySelector(".stApp") || parentDoc.body;
+  let panel = parentDoc.getElementById("carol-panel");
+  if (!panel) {
+    panel = parentDoc.createElement("aside");
+    panel.id = "carol-panel";
+    panel.className = "carol";
+    panel.innerHTML = [
+      '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
+      '<button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div>',
+      '<div class="carol-now"><b></b><small></small></div>',
+      '<div class="carol-bar" role="slider" aria-label="재생 위치" tabindex="0"><i></i></div>',
+      '<div class="carol-time"><span>0:00</span><span>0:00</span></div>',
+      '<div class="carol-controls"><button type="button" data-act="prev" aria-label="이전 곡">⏮</button>',
+      '<button type="button" class="play" data-act="play" aria-label="재생">▶</button>',
+      '<button type="button" data-act="next" aria-label="다음 곡">⏭</button></div>',
+      '<ol class="carol-list"></ol>',
+      '<p class="carol-credit">Music by <a href="https://incompetech.com/" target="_blank" rel="noopener">Kevin MacLeod</a>',
+      ' · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>'
+    ].join("");
+    const list = panel.querySelector(".carol-list");
+    tracks.forEach(function (track, index) {
+      const item = parentDoc.createElement("li");
+      const button = parentDoc.createElement("button");
+      button.type = "button";
+      button.dataset.index = String(index);
+      const name = parentDoc.createElement("b");
+      name.textContent = track.title;
+      const english = parentDoc.createElement("span");
+      english.textContent = track.english;
+      button.append(name, english);
+      item.appendChild(button);
+      list.appendChild(item);
+    });
+    const audio = parentDoc.createElement("audio");
+    audio.preload = "none";
+    panel.appendChild(audio);
+    host.appendChild(panel);
+    if (parentWin.matchMedia("(max-width: 900px)").matches) {
+      panel.classList.add("is-collapsed");
+      panel.querySelector(".carol-fold").setAttribute("aria-expanded", "false");
+      panel.querySelector(".carol-fold").textContent = "▾";
+    }
+
+    let index = 0;
+    const title = panel.querySelector(".carol-now b");
+    const english = panel.querySelector(".carol-now small");
+    const bar = panel.querySelector(".carol-bar i");
+    const times = panel.querySelectorAll(".carol-time span");
+    const playButton = panel.querySelector('[data-act="play"]');
+
+    function clock(value) {
+      if (!Number.isFinite(value)) return "0:00";
+      const whole = Math.max(0, Math.floor(value));
+      return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+    }
+    function render() {
+      const track = tracks[index];
+      title.textContent = track.title;
+      english.textContent = track.english;
+      panel.querySelectorAll(".carol-list button").forEach(function (button, itemIndex) {
+        button.classList.toggle("on", itemIndex === index);
+      });
+      playButton.textContent = audio.paused ? "▶" : "❚❚";
+      playButton.setAttribute("aria-label", audio.paused ? "재생" : "일시정지");
+    }
+    function load(next, autoplay) {
+      index = (next + tracks.length) % tracks.length;
+      if (audio.getAttribute("src") !== tracks[index].url) {
+        audio.src = tracks[index].url;
+      }
+      render();
+      if (autoplay) {
+        audio.play().catch(function () { render(); });
+      }
+    }
+    panel.querySelector(".carol-fold").addEventListener("click", function () {
+      const collapsed = panel.classList.toggle("is-collapsed");
+      this.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      this.textContent = collapsed ? "▾" : "▴";
+      this.setAttribute("aria-label", collapsed ? "플레이리스트 펼치기" : "플레이리스트 접기");
+    });
+    panel.querySelector('[data-act="prev"]').addEventListener("click", function () { load(index - 1, true); });
+    panel.querySelector('[data-act="next"]').addEventListener("click", function () { load(index + 1, true); });
+    playButton.addEventListener("click", function () {
+      if (!audio.src) load(index, true);
+      else if (audio.paused) audio.play().catch(function () { render(); });
+      else audio.pause();
+    });
+    list.addEventListener("click", function (event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+      load(Number(button.dataset.index), true);
+    });
+    panel.querySelector(".carol-bar").addEventListener("click", function (event) {
+      if (!audio.duration) return;
+      const rect = this.getBoundingClientRect();
+      audio.currentTime = audio.duration * Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    });
+    audio.addEventListener("play", render);
+    audio.addEventListener("pause", render);
+    audio.addEventListener("ended", function () { load(index + 1, true); });
+    audio.addEventListener("timeupdate", function () {
+      times[0].textContent = clock(audio.currentTime);
+      times[1].textContent = clock(audio.duration);
+      bar.style.width = audio.duration ? (audio.currentTime / audio.duration * 100) + "%" : "0";
+    });
+    load(0, false);
+  }
+
+  function place() {
+    const hero = parentDoc.querySelector(".hero");
+    const brand = hero && hero.querySelector(".brand");
+    const box = parentDoc.getElementById("carol-panel");
+    if (!hero || !brand || !box) return;
+    if (box.previousElementSibling !== brand) brand.insertAdjacentElement("afterend", box);
+    box.style.width = "";
+    box.style.top = "";
+    box.style.left = "";
+  }
+  place();
+  parentWin.requestAnimationFrame(place);
+  if (!panel.dataset.bound) {
+    panel.dataset.bound = "1";
+    parentWin.addEventListener("resize", place);
+  }
+})();
+(function () {
+  const parentWin = window.parent;
+  const parentDoc = parentWin.document;
+  if (parentDoc.documentElement.dataset.fortuneBound) return;
+  parentDoc.documentElement.dataset.fortuneBound = "1";
+  const fortunes = __FORTUNES__;
+  const colors = __COLORS__;
+  const bits = __BITS__;
+  const week = "일월화수목금토";
+
+  function todayFortune(slot) {
+    const now = new Date();
+    const key = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    const raw = Number(slot) || 0;
+    const pick = raw % fortunes.length;
+    const mix = key + raw * 17;
+    const item = fortunes[pick];
+    const hour = 9 + (mix % 8);
+    return {
+      when: (now.getMonth() + 1) + "월 " + now.getDate() + "일 " + week[now.getDay()] + "요일",
+      title: item.title,
+      body: item.body,
+      work: item.work,
+      people: item.people,
+      mind: item.mind,
+      extra: "행운의 색 " + colors[mix % colors.length]
+        + " · 숫자 " + ((mix % 9) + 1)
+        + " · " + hour + "시 전후 · " + bits[mix % bits.length]
+    };
+  }
+  function burst(x, y) {
+    const pop = parentDoc.createElement("div");
+    pop.className = "burst";
+    pop.style.left = x + "px";
+    pop.style.top = y + "px";
+    const sparks = ["#9f1239", "#e0a31a", "#166534", "#fff", "#fb7185", "#fbbf24"];
+    for (let index = 0; index < 12; index += 1) {
+      const bit = parentDoc.createElement("i");
+      const angle = (Math.PI * 2 * index) / 12;
+      const dist = 34 + (index % 3) * 18;
+      bit.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      bit.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+      bit.style.background = sparks[index % sparks.length];
+      pop.appendChild(bit);
+    }
+    const bang = parentDoc.createElement("b");
+    bang.textContent = "펑";
+    pop.appendChild(bang);
+    parentDoc.body.appendChild(pop);
+    parentWin.setTimeout(function () { pop.remove(); }, 700);
+  }
+  let card = null;
+  function showFortune(x, y, slot) {
+    if (!card) {
+      card = parentDoc.createElement("aside");
+      card.id = "fortune-card";
+      card.className = "fortune";
+      card.hidden = true;
+      card.innerHTML = [
+        '<button type="button" class="fortune-close" aria-label="운세 닫기">×</button>',
+        '<p class="fortune-kicker">오늘의 운세</p>',
+        '<p class="fortune-when"></p>',
+        '<h3 class="fortune-title"></h3>',
+        '<p class="fortune-body"></p>',
+        '<ul class="fortune-lines">',
+        '<li><b>일</b><span class="fortune-work"></span></li>',
+        '<li><b>사람</b><span class="fortune-people"></span></li>',
+        '<li><b>마음</b><span class="fortune-mind"></span></li>',
+        '</ul>',
+        '<p class="fortune-extra"></p>'
+      ].join("");
+      parentDoc.body.appendChild(card);
+      card.querySelector(".fortune-close").addEventListener("click", function (event) {
+        event.stopPropagation();
+        card.hidden = true;
+      });
+      parentDoc.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") card.hidden = true;
+      });
+    }
+    const fortune = todayFortune(slot);
+    card.querySelector(".fortune-when").textContent = fortune.when;
+    card.querySelector(".fortune-title").textContent = fortune.title;
+    card.querySelector(".fortune-body").textContent = fortune.body;
+    card.querySelector(".fortune-work").textContent = fortune.work;
+    card.querySelector(".fortune-people").textContent = fortune.people;
+    card.querySelector(".fortune-mind").textContent = fortune.mind;
+    card.querySelector(".fortune-extra").textContent = fortune.extra;
+    card.hidden = false;
+    const width = card.offsetWidth || 280;
+    const height = card.offsetHeight || 180;
+    card.style.left = Math.min(parentWin.innerWidth - width - 12, Math.max(12, x - width / 2)) + "px";
+    card.style.top = Math.min(parentWin.innerHeight - height - 12, Math.max(72, y + 18)) + "px";
+  }
+  parentDoc.addEventListener("click", function (event) {
+    const target = event.target.closest && event.target.closest(".flyer, .flake");
+    if (target) {
+      if (target.dataset.caught) return;
+      event.preventDefault();
+      event.stopPropagation();
+      target.dataset.caught = "1";
+      const rect = target.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      target.style.visibility = "hidden";
+      burst(x, y);
+      showFortune(x, y, target.dataset.fortune);
+      parentWin.setTimeout(function () { target.remove(); }, 40);
+      return;
+    }
+    if (card && !card.hidden && !card.contains(event.target)) card.hidden = true;
+  }, true);
+})();
+</script>
+</body>
+</html>
+""".replace("__TRACKS__", payload).replace("__FORTUNES__", fortunes).replace("__COLORS__", colors).replace("__BITS__", bits)
+
+
+def render_carol() -> None:
+    st.components.v1.html(render_carol_script(), height=1, width=1, scrolling=False)
+
+
 def render_hero(today: date, year: int, month: int) -> str:
     return (
-        "<div class='snow' aria-hidden='true'>" + render_flakes() + "</div>"
-        "<div class='sky' aria-hidden='true'>" + render_flyers() + "</div>"
+        "<div class='snow'>" + render_flakes() + "</div>"
+        "<div class='sky'>" + render_flyers() + "</div>"
         "<header class='hero'>"
         "<div class='brand'>"
         "<div class='brand-main'>"
@@ -1823,7 +2560,7 @@ def empty_copy(day: date, month_has_events: bool, filters_on: bool) -> tuple[str
     return "이 날 등록된 일정이 없어요.", "아래에서 일정을 등록할 수 있어요."
 
 
-LEAVE_KINDS = {"연차", "반차(오전)", "반차(오후)", "대체휴무", "예비군"}
+LEAVE_KINDS = {"연차", "반차(오전)", "반차(오후)", "공가(건강검진 등)", "대체휴무", "예비군"}
 FIELD_KINDS = {"출장"}
 
 
@@ -2166,6 +2903,7 @@ def main() -> None:
     year, month = parse_month_label(st.session_state.month_pick)
 
     st.html("<style>" + CSS + "</style>" + render_hero(today, year, month))
+    render_carol()
     previous, today_col, nxt, month_col = st.columns([1, 1, 1, 3], vertical_alignment="bottom", gap="small")
     with previous:
         if st.button("이전 달", key="prev_month", width="stretch", disabled=(year, month) == (low, 1)):
