@@ -1298,7 +1298,7 @@ def commit_new_project(catalog: Catalog) -> Catalog:
 
 
 def project_optional(kind: str | None) -> bool:
-    return kind in {"연차", "반차(오전)", "반차(오후)"}
+    return kind != "출장"
 
 
 def align_range(prefix: str) -> None:
@@ -1541,9 +1541,9 @@ def edit_event_dialog(event_id: str) -> None:
             st.session_state._edit_confirm = event["id"]
     if gaps:
         if project_optional(st.session_state.get("edit_kind")):
-            st.caption("성함, 근무상태, 날짜를 입력하면 수정할 수 있어요. 연차와 반차는 프로젝트가 없어도 돼요.")
+            st.caption("성함, 근무상태, 날짜를 입력하면 수정할 수 있어요. 출장이 아니면 프로젝트는 없어도 돼요.")
         else:
-            st.caption("성함, 근무상태, 날짜, 프로젝트를 모두 입력하면 수정할 수 있어요.")
+            st.caption("출장은 프로젝트도 함께 입력해야 수정할 수 있어요.")
     if st.session_state.get("_edit_confirm") == event["id"]:
         st.warning("이 일정을 달력에서 제거할까요?")
         if st.button("제거하기", key="edit_delete_confirm", type="primary", width="stretch"):
@@ -1644,9 +1644,9 @@ def render_register(day: date | None, first_day: date, last_day: date, catalog: 
                 st.rerun()
         if gaps:
             if project_optional(st.session_state.get("reg_kind")):
-                st.caption("성함, 근무상태, 날짜를 입력하면 등록할 수 있어요. 연차와 반차는 프로젝트가 없어도 돼요.")
+                st.caption("성함, 근무상태, 날짜를 입력하면 등록할 수 있어요. 출장이 아니면 프로젝트는 없어도 돼요.")
             else:
-                st.caption("성함, 근무상태, 날짜, 프로젝트를 모두 입력하면 등록할 수 있어요.")
+                st.caption("출장은 프로젝트도 함께 입력해야 등록할 수 있어요.")
         if st.session_state.get("_copy_notice"):
             render_copy_notice(st.session_state._copy_notice)
 
