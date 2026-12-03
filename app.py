@@ -424,6 +424,10 @@ button[data-testid="stExpandSidebarButton"] {
 .carol-list button.on { background: #fef3c7; }
 .carol-list b { display: block; font-size: 13px; }
 .carol-list span { display: block; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.carol-list span.fav-note,
+.carol-now .fav-note {
+  display: block; margin-top: 3px; color: #9f1239; font-size: 11px; font-weight: 800; font-style: normal;
+}
 .carol-credit { margin: 8px 2px 0; color: #a8a29e; font-size: 10px; line-height: 1.4; }
 .carol-credit a { color: #9f1239; text-decoration: none; font-weight: 700; }
 .carol-tools { display: flex; align-items: center; gap: 6px; }
@@ -478,7 +482,8 @@ button[data-testid="stExpandSidebarButton"] {
 .carol.is-collapsed .carol-now {
   flex: 0 1 180px; margin: 0; font-size: 13px;
 }
-.carol.is-collapsed .carol-now small { display: none; }
+.carol.is-collapsed .carol-now small,
+.carol.is-collapsed .carol-now .fav-note { display: none; }
 .carol.is-collapsed .carol-bar { flex: 1 1 120px; margin: 0; }
 .carol.is-collapsed .carol-stop {
   display: inline-flex; align-items: center; justify-content: center;
@@ -2342,6 +2347,11 @@ CAROLS = [
     ("천사들의 노래", "Angels We Have Heard on High", "https://upload.wikimedia.org/wikipedia/commons/2/2f/Angels_We_Have_Heard_on_High_%28ISRC_USUAN1100329%29.mp3"),
 ]
 MUSIC_DIR = Path(__file__).with_name("music")
+SONG_FAVORITES = {
+    "로스트 스타즈": "서근태 최애곡",
+    "렛 잇 고": "이가현 최애곡",
+    "시티 오브 스타즈": "권민욱 최애곡",
+}
 LOCAL_SONGS = [
     ("로스트 스타즈", "Lost Stars · Adam Levine", "Adam Levine - Lost Stars (from Begin Again).mp3"),
     ("눈사람 만들래?", "Do You Want to Build a Snowman", "Do You Want to Build a Snowman (From FrozenSing-Along).mp3"),
@@ -2388,14 +2398,17 @@ def song_tracks() -> list[dict]:
         if path is None:
             continue
         url = manager.add(str(path), "audio/mpeg", f"local-song-{index}", file_name=path.name)
-        tracks.append({
+        track = {
             "title": title,
             "english": english,
             "url": url,
             "id": filename,
             "local": not must,
             "must": must,
-        })
+        }
+        if title in SONG_FAVORITES:
+            track["favorite"] = SONG_FAVORITES[title]
+        tracks.append(track)
     return tracks
 
 
@@ -2437,7 +2450,7 @@ def render_carol_script() -> str:
   }
   const host = parentDoc.querySelector(".stApp") || parentDoc.body;
   let panel = parentDoc.getElementById("carol-panel");
-  if (panel && panel.dataset.build !== "songs-10") {
+  if (panel && panel.dataset.build !== "songs-11") {
     const oldAudio = panel.querySelector("audio");
     if (oldAudio) {
       oldAudio.pause();
@@ -2450,12 +2463,12 @@ def render_carol_script() -> str:
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
-    panel.dataset.build = "songs-10";
+    panel.dataset.build = "songs-11";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
       '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
       '<button type="button" class="carol-must" hidden><b></b><small></small><span class="must-badge">ML필수음악</span></button>',
-      '<div class="carol-now"><b></b><small></small></div>',
+      '<div class="carol-now"><b></b><small></small><em class="fav-note" hidden></em></div>',
       '<div class="carol-bar" role="slider" aria-label="재생 위치" tabindex="0"><i></i></div>',
       '<button type="button" class="carol-stop" aria-label="재생 중단">일시정지</button>',
       '<div class="carol-time"><span>0:00</span><span>0:00</span></div>',
@@ -2484,6 +2497,12 @@ def render_carol_script() -> str:
         badge.textContent = "오늘의 노래";
         button.appendChild(badge);
       }
+      if (track.favorite) {
+        const note = parentDoc.createElement("span");
+        note.className = "fav-note";
+        note.textContent = track.favorite;
+        button.appendChild(note);
+      }
       item.appendChild(button);
       list.appendChild(item);
     });
@@ -2500,6 +2519,7 @@ def render_carol_script() -> str:
     let index = 0;
     const title = panel.querySelector(".carol-now b");
     const english = panel.querySelector(".carol-now small");
+    const favorite = panel.querySelector(".carol-now .fav-note");
     const bar = panel.querySelector(".carol-bar i");
     const times = panel.querySelectorAll(".carol-time span");
     const playButton = panel.querySelector('[data-act="play"]');
@@ -2530,6 +2550,10 @@ def render_carol_script() -> str:
       const track = tracks[index];
       title.textContent = track.title;
       english.textContent = track.today ? ("오늘의 노래 · " + track.english) : track.english;
+      if (favorite) {
+        favorite.hidden = !track.favorite;
+        favorite.textContent = track.favorite || "";
+      }
       panel.querySelectorAll(".carol-list button").forEach(function (button) {
         const itemIndex = Number(button.dataset.index);
         button.classList.toggle("on", itemIndex === index);
