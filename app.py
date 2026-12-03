@@ -10,6 +10,7 @@ import io
 import json
 import random
 import re
+import unicodedata
 import uuid
 from collections import Counter
 from dataclasses import dataclass
@@ -202,6 +203,12 @@ button[data-testid="stExpandSidebarButton"] {
 .fortune.win .fortune-when { font-size: 13px; }
 .fortune.win .fortune-title { margin-top: 10px; font-size: 48px; color: #9f1239; }
 .fortune.win .fortune-body { margin-top: 8px; font-size: 24px; font-weight: 800; line-height: 1.45; }
+.fortune-egg {
+  margin: 14px 0 0; color: #9f1239;
+  font-family: "Song Myung", "Hahmlet", serif;
+  font-size: 22px; font-weight: 400; line-height: 1.45; word-break: keep-all;
+}
+.fortune-egg[hidden] { display: none !important; }
 @keyframes win-pop {
   0% { transform: scale(.62); }
   100% { transform: none; }
@@ -426,31 +433,19 @@ button[data-testid="stExpandSidebarButton"] {
 }
 .carol-list button.today { box-shadow: inset 0 0 0 1.5px #e0a31a; }
 .carol-must {
-  position: relative; display: flex; flex-direction: column; justify-content: flex-end;
-  width: 168px; height: 168px; margin-top: 12px; padding: 16px 14px 14px;
-  border: 0; border-radius: 22px; cursor: pointer; text-align: left; overflow: hidden;
-  color: #143d2c;
-  background:
-    radial-gradient(92px 72px at 100% 0%, #fde68a, transparent 72%),
-    radial-gradient(86px 86px at 0% 100%, #fecdd3, transparent 70%),
-    linear-gradient(165deg, #fffdf8, #fff7ed);
-  box-shadow: inset 0 0 0 1.5px #e0a31a, 0 12px 24px rgba(159, 18, 57, .12);
+  display: block; width: 100%; margin-top: 10px; padding: 8px 10px;
+  border: 0; border-radius: 14px; cursor: pointer; text-align: left; color: #1c1917;
+  background: rgba(255, 255, 255, .72);
+  box-shadow: inset 0 0 0 1.5px #e0a31a;
 }
 .carol-must[hidden] { display: none; }
-.carol-must:before {
-  content: "♪"; position: absolute; top: 10px; right: 14px;
-  font-size: 30px; line-height: 1; color: #9f1239;
+.carol-must b { display: block; font-size: 13px; font-weight: 800; }
+.carol-must small { display: block; margin-top: 1px; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.must-badge {
+  display: block; margin-top: 6px; padding: 5px 10px; border-radius: 999px;
+  background: #9f1239; color: #fffdf8; font-size: 12px; font-weight: 800; text-align: center;
 }
-.must-kicker {
-  position: absolute; top: 16px; left: 14px; max-width: 108px;
-  color: #9f1239; font-size: 12px; font-weight: 800; letter-spacing: .04em; line-height: 1.35;
-}
-.carol-must b {
-  font-family: "Song Myung", "Hahmlet", serif;
-  font-size: 28px; font-weight: 400; line-height: 1.1;
-}
-.carol-must small { display: block; margin-top: 4px; color: #78716c; font-size: 12px; font-weight: 700; }
-.carol-must.on { box-shadow: inset 0 0 0 2px #9f1239, 0 12px 24px rgba(159, 18, 57, .16); }
+.carol-must.on { background: #fef3c7; }
 .egg {
   position: fixed; z-index: 130; left: 50%; top: 50%;
   width: min(460px, calc(100vw - 28px)); padding: 32px 28px 26px; text-align: center;
@@ -514,6 +509,7 @@ button[data-testid="stExpandSidebarButton"] {
   box-shadow: 0 0 0 3px rgba(159, 18, 57, .12);
 }
 .hero h1 {
+  display: flex; align-items: center; gap: 12px;
   margin: 0;
   font-family: "Song Myung", "Hahmlet", "Apple SD Gothic Neo", serif;
   font-size: 52px;
@@ -521,6 +517,40 @@ button[data-testid="stExpandSidebarButton"] {
   line-height: 1.15;
   letter-spacing: .01em;
   color: #143d2c;
+}
+.nest { display: inline-flex; align-items: flex-end; gap: 7px; }
+.nest i {
+  width: 18px; height: 24px;
+  border-radius: 50% 50% 48% 48% / 60% 60% 40% 40%;
+  background: rgba(255, 253, 248, .7);
+  box-shadow: inset 0 0 0 1.5px rgba(120, 90, 40, .4), inset 5px 4px 0 rgba(255, 255, 255, .7);
+}
+.nest i.lit {
+  background: radial-gradient(circle at 42% 38%, #fffceb 0%, #ffe08a 48%, #f6b73c 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(176, 104, 16, .55),
+    inset 5px 4px 0 rgba(255, 255, 255, .55),
+    0 0 8px 2px rgba(255, 214, 102, .95),
+    0 0 16px 5px rgba(224, 163, 26, .4);
+}
+.egg-flyer {
+  position: fixed; z-index: 140; pointer-events: none;
+  border-radius: 50% 50% 48% 48% / 60% 60% 40% 40%;
+  background: rgba(255, 253, 248, .96);
+  box-shadow: inset 0 0 0 1.5px rgba(120, 90, 40, .45), inset 5px 4px 0 rgba(255, 255, 255, .8);
+}
+.egg-flyer.lit {
+  background: radial-gradient(circle at 42% 38%, #fffceb 0%, #ffe08a 42%, #f6b73c 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(176, 104, 16, .55),
+    inset 6px 5px 0 rgba(255, 255, 255, .55),
+    0 0 18px 6px rgba(255, 214, 102, .95),
+    0 0 40px 14px rgba(224, 163, 26, .5);
+  animation: egg-glow .4s ease-out;
+}
+@keyframes egg-glow {
+  0% { filter: brightness(1.9); }
+  100% { filter: brightness(1); }
 }
 .sub {
   display: flex;
@@ -2317,6 +2347,19 @@ LOCAL_SONGS = [
 ]
 
 
+def song_file(filename: str) -> Path | None:
+    direct = MUSIC_DIR / filename
+    if direct.is_file():
+        return direct
+    wanted = unicodedata.normalize("NFC", filename)
+    if not MUSIC_DIR.is_dir():
+        return None
+    for path in MUSIC_DIR.iterdir():
+        if path.is_file() and unicodedata.normalize("NFC", path.name) == wanted:
+            return path
+    return None
+
+
 def song_tracks() -> list[dict]:
     tracks = [
         {"title": title, "english": english, "url": url, "id": url, "local": False}
@@ -2328,10 +2371,10 @@ def song_tracks() -> list[dict]:
     for index, song in enumerate(LOCAL_SONGS):
         title, english, filename = song[0], song[1], song[2]
         must = len(song) > 3 and song[3] == "must"
-        path = MUSIC_DIR / filename
-        if not path.is_file():
+        path = song_file(filename)
+        if path is None:
             continue
-        url = manager.add(str(path), "audio/mpeg", f"local-song-{index}", file_name=filename)
+        url = manager.add(str(path), "audio/mpeg", f"local-song-{index}", file_name=path.name)
         tracks.append({
             "title": title,
             "english": english,
@@ -2381,7 +2424,7 @@ def render_carol_script() -> str:
   }
   const host = parentDoc.querySelector(".stApp") || parentDoc.body;
   let panel = parentDoc.getElementById("carol-panel");
-  if (panel && panel.dataset.build !== "songs-5") {
+  if (panel && panel.dataset.build !== "songs-9") {
     const oldAudio = panel.querySelector("audio");
     if (oldAudio) {
       oldAudio.pause();
@@ -2394,11 +2437,11 @@ def render_carol_script() -> str:
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
-    panel.dataset.build = "songs-5";
+    panel.dataset.build = "songs-9";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
       '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
-      '<button type="button" class="carol-must" hidden><span class="must-kicker">ML 필수음악</span><b></b><small></small></button>',
+      '<button type="button" class="carol-must" hidden><b></b><small></small><span class="must-badge">ML필수음악</span></button>',
       '<div class="carol-now"><b></b><small></small></div>',
       '<div class="carol-bar" role="slider" aria-label="재생 위치" tabindex="0"><i></i></div>',
       '<div class="carol-time"><span>0:00</span><span>0:00</span></div>',
@@ -2483,10 +2526,22 @@ def render_carol_script() -> str:
       playButton.textContent = audio.paused ? "▶" : "❚❚";
       playButton.setAttribute("aria-label", audio.paused ? "재생" : "일시정지");
     }
+    function hostedUrl(url) {
+      if (url.indexOf("/media/") !== 0 && url.indexOf("/app/static/") !== 0) return url;
+      const scripts = parentDoc.querySelectorAll("script[src]");
+      for (let i = 0; i < scripts.length; i += 1) {
+        const src = scripts[i].src || "";
+        const at = src.indexOf("/static/");
+        if (at <= 0) continue;
+        return src.slice(0, at) + url;
+      }
+      return url;
+    }
     function load(next, autoplay) {
       index = (next + tracks.length) % tracks.length;
-      if (audio.getAttribute("src") !== tracks[index].url) {
-        audio.src = tracks[index].url;
+      const source = hostedUrl(tracks[index].url);
+      if (audio.getAttribute("src") !== source) {
+        audio.src = source;
       }
       render();
       if (autoplay) {
@@ -2530,7 +2585,10 @@ def render_carol_script() -> str:
       const track = tracks[index];
       if (track && track.today && parentWin.localStorage.getItem("mlcal-egg2-song") !== "1") {
         parentWin.localStorage.setItem("mlcal-egg2-song", "1");
+        parentWin.__mlEggPending = parentWin.__mlEggPending || {};
+        parentWin.__mlEggPending[2] = true;
         parentWin.alert("2번째 이스터 에그를 찾으셨습니다");
+        if (parentWin.__mlCelebrateEgg) parentWin.__mlCelebrateEgg(2);
       }
       load(index + 1, true);
     });
@@ -2596,13 +2654,14 @@ def render_carol_script() -> str:
     const key = String(id);
     if (caught.indexOf(key) === -1) caught.push(key);
     parentWin.localStorage.setItem("mlcal-caught", JSON.stringify(caught));
-    const total = syncFloaterTotal();
-    const left = parentDoc.querySelectorAll(".flyer, .flake").length;
-    return left === 0 && total > 0 && caught.length >= total;
+    syncFloaterTotal();
+    return caught.length >= 5;
   };
   parentWin.__mlShowEgg3 = function () {
     if (parentWin.localStorage.getItem("mlcal-egg3") === "1") return;
     parentWin.localStorage.setItem("mlcal-egg3", "1");
+    parentWin.__mlEggPending = parentWin.__mlEggPending || {};
+    parentWin.__mlEggPending[3] = true;
     let card = parentDoc.getElementById("egg3-card");
     if (!card) {
       card = parentDoc.createElement("aside");
@@ -2624,9 +2683,102 @@ def render_carol_script() -> str:
     parentDoc.body.appendChild(flash);
     parentWin.setTimeout(function () { flash.remove(); }, 900);
     card.hidden = false;
+    const watch = parentWin.setInterval(function () {
+      if (!card.hidden) return;
+      parentWin.clearInterval(watch);
+      if (parentWin.__mlCelebrateEgg) parentWin.__mlCelebrateEgg(3);
+    }, 80);
   };
+  function paintEggs() {
+    const pending = parentWin.__mlEggPending || {};
+    const found = [
+      parentWin.localStorage.getItem("mlcal-egg1") === "1",
+      parentWin.localStorage.getItem("mlcal-egg2-song") === "1",
+      parentWin.localStorage.getItem("mlcal-egg3") === "1",
+    ];
+    parentDoc.querySelectorAll(".nest [data-egg]").forEach(function (egg) {
+      const number = Number(egg.dataset.egg);
+      if (pending[number] || egg.dataset.flying === "1") return;
+      egg.classList.toggle("lit", !!found[number - 1]);
+    });
+  }
+  function sparkle(x, y) {
+    const pop = parentDoc.createElement("div");
+    pop.className = "burst win";
+    pop.style.left = x + "px";
+    pop.style.top = y + "px";
+    const sparks = ["#fff7d6", "#ffe08a", "#f6b73c", "#fff", "#9f1239"];
+    for (let index = 0; index < 16; index += 1) {
+      const bit = parentDoc.createElement("i");
+      const angle = (Math.PI * 2 * index) / 16;
+      const dist = 70 + (index % 4) * 28;
+      bit.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      bit.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+      bit.style.background = sparks[index % sparks.length];
+      pop.appendChild(bit);
+    }
+    parentDoc.body.appendChild(pop);
+    parentWin.setTimeout(function () { pop.remove(); }, 1000);
+  }
+  parentWin.__mlCelebrateEgg = function (number) {
+    const pending = parentWin.__mlEggPending || {};
+    if (!pending[number]) return;
+    delete pending[number];
+    const egg = parentDoc.querySelector('.nest [data-egg="' + number + '"]');
+    if (!egg) return;
+    if (parentWin.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      egg.classList.add("lit");
+      return;
+    }
+    if (egg.dataset.flying === "1") return;
+    egg.dataset.flying = "1";
+    const start = egg.getBoundingClientRect();
+    const flyer = parentDoc.createElement("i");
+    flyer.className = "egg-flyer";
+    flyer.style.left = start.left + "px";
+    flyer.style.top = start.top + "px";
+    flyer.style.width = start.width + "px";
+    flyer.style.height = start.height + "px";
+    parentDoc.body.appendChild(flyer);
+    egg.style.visibility = "hidden";
+    const dx = parentWin.innerWidth / 2 - (start.left + start.width / 2);
+    const dy = parentWin.innerHeight / 2 - (start.top + start.height / 2) - 10;
+    const approach = flyer.animate([
+      { transform: "translate(0px, 0px) scale(1)" },
+      { transform: "translate(" + (dx * 0.5) + "px, " + (dy * 0.35) + "px) scale(2.1)", offset: 0.45 },
+      { transform: "translate(" + dx + "px, " + dy + "px) scale(3.8)" }
+    ], { duration: 780, easing: "cubic-bezier(.16, 1.12, .28, 1)", fill: "forwards" });
+    approach.onfinish = function () {
+      flyer.classList.add("lit");
+      const flash = parentDoc.createElement("div");
+      flash.className = "win-flash";
+      parentDoc.body.appendChild(flash);
+      parentWin.setTimeout(function () { flash.remove(); }, 700);
+      sparkle(parentWin.innerWidth / 2, parentWin.innerHeight / 2);
+      parentWin.setTimeout(function () {
+        const home = egg.getBoundingClientRect();
+        const backX = home.width ? (home.left + home.width / 2) - (start.left + start.width / 2) : 0;
+        const backY = home.height ? (home.top + home.height / 2) - (start.top + start.height / 2) : 0;
+        const back = flyer.animate([
+          { transform: "translate(" + dx + "px, " + dy + "px) scale(3.8)" },
+          { transform: "translate(" + backX + "px, " + backY + "px) scale(1)" }
+        ], { duration: 700, easing: "cubic-bezier(.45, 0, .2, 1)", fill: "forwards" });
+        back.onfinish = function () {
+          flyer.remove();
+          egg.style.visibility = "";
+          egg.classList.add("lit");
+          delete egg.dataset.flying;
+        };
+      }, 680);
+    };
+  };
+  parentWin.__mlPaintEggs = paintEggs;
   sweepCaught();
-  parentWin.requestAnimationFrame(sweepCaught);
+  paintEggs();
+  parentWin.requestAnimationFrame(function () {
+    sweepCaught();
+    paintEggs();
+  });
 })();
 (function () {
   const parentWin = window.parent;
@@ -2699,6 +2851,11 @@ def render_carol_script() -> str:
     parentWin.setTimeout(function () { pop.remove(); }, win ? 1200 : 700);
   }
   let card = null;
+  function hideFortune() {
+    if (!card || card.hidden) return;
+    card.hidden = true;
+    if (parentWin.__mlCelebrateEgg) parentWin.__mlCelebrateEgg(1);
+  }
   function showFortune(x, y, slot) {
     if (!card) {
       card = parentDoc.createElement("aside");
@@ -2711,6 +2868,7 @@ def render_carol_script() -> str:
         '<p class="fortune-when"></p>',
         '<h3 class="fortune-title"></h3>',
         '<p class="fortune-body"></p>',
+        '<p class="fortune-egg" hidden>1번째 이스터 에그를 찾으셨습니다</p>',
         '<ul class="fortune-lines">',
         '<li><b>일</b><span class="fortune-work"></span></li>',
         '<li><b>사람</b><span class="fortune-people"></span></li>',
@@ -2721,10 +2879,10 @@ def render_carol_script() -> str:
       parentDoc.body.appendChild(card);
       card.querySelector(".fortune-close").addEventListener("click", function (event) {
         event.stopPropagation();
-        card.hidden = true;
+        hideFortune();
       });
       parentDoc.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") card.hidden = true;
+        if (event.key === "Escape") hideFortune();
       });
     }
     const fortune = todayFortune(slot);
@@ -2733,10 +2891,24 @@ def render_carol_script() -> str:
     if (fortune.sponsored) {
       void card.offsetWidth;
       card.classList.add("win");
+      const first = parentWin.localStorage.getItem("mlcal-egg1") !== "1";
+      parentWin.localStorage.setItem("mlcal-egg1", "1");
+      if (first) {
+        parentWin.__mlEggPending = parentWin.__mlEggPending || {};
+        parentWin.__mlEggPending[1] = true;
+      }
     }
     card.querySelector(".fortune-when").textContent = fortune.when;
     card.querySelector(".fortune-title").textContent = fortune.title;
     card.querySelector(".fortune-body").textContent = fortune.body;
+    let eggLine = card.querySelector(".fortune-egg");
+    if (!eggLine) {
+      eggLine = parentDoc.createElement("p");
+      eggLine.className = "fortune-egg";
+      card.querySelector(".fortune-body").insertAdjacentElement("afterend", eggLine);
+    }
+    eggLine.hidden = !fortune.sponsored;
+    eggLine.textContent = fortune.sponsored ? "1번째 이스터 에그를 찾으셨습니다" : "";
     card.querySelector(".fortune-work").textContent = fortune.work || "";
     card.querySelector(".fortune-people").textContent = fortune.people || "";
     card.querySelector(".fortune-mind").textContent = fortune.mind || "";
@@ -2780,7 +2952,7 @@ def render_carol_script() -> str:
       }, 40);
       return;
     }
-    if (card && !card.hidden && !card.contains(event.target)) card.hidden = true;
+    if (card && !card.hidden && !card.contains(event.target)) hideFortune();
   }, true);
 })();
 </script>
@@ -2800,7 +2972,10 @@ def render_hero(today: date, year: int, month: int) -> str:
         "<header class='hero'>"
         "<div class='brand'>"
         "<div class='brand-main'>"
-        "<div class='hero-copy'><div class='kicker'>ML TEAM</div><h1>달력</h1>"
+        "<div class='hero-copy'><div class='kicker'>ML TEAM</div><h1>달력"
+        "<span class='nest' aria-label='이스터 에그'>"
+        "<i data-egg='1'></i><i data-egg='2'></i><i data-egg='3'></i>"
+        "</span></h1>"
         "<p class='sub'><span>출장</span><i></i><span>연차</span><i></i><span>일정을 한눈에</span></p></div>"
         "</div>"
         f"<div class='brand-aside'><b>{month}월</b><span>{year}</span></div>"
