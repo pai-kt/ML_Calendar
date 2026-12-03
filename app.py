@@ -371,6 +371,7 @@ button[data-testid="stExpandSidebarButton"] {
     "bar list"
     "time list"
     "controls list"
+    "similar list"
     "credit list";
   column-gap: 22px;
   align-items: start;
@@ -391,7 +392,8 @@ button[data-testid="stExpandSidebarButton"] {
 .carol-bar { grid-area: bar; }
 .carol-time { grid-area: time; }
 .carol-controls { grid-area: controls; }
-.carol-list { grid-area: list; }
+.carol-similar { grid-area: similar; }
+.carol-shelf { grid-area: list; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .carol-credit { grid-area: credit; }
 .carol-kicker {
   color: #9f1239; font-size: 11px; font-weight: 800; letter-spacing: .18em;
@@ -408,9 +410,18 @@ button[data-testid="stExpandSidebarButton"] {
 }
 .carol-now {
   margin: 10px 0 6px; font-weight: 800; font-size: 14px; color: #143d2c;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: flex-start; gap: 8px;
 }
-.carol-now small { display: block; margin-top: 1px; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.carol-now-copy { min-width: 0; flex: 1; }
+.carol-now-copy b,
+.carol-now small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carol-now small { margin-top: 1px; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.carol-now-heart {
+  flex: none; width: 34px; height: 34px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #fff; color: #d6d3d1; font-size: 16px;
+  box-shadow: inset 0 0 0 1px rgba(159, 18, 57, .16);
+}
+.carol-now-heart.on { color: #9f1239; background: #ffe4e6; }
 .carol-bar {
   height: 6px; border-radius: 99px; background: rgba(159, 18, 57, .12); cursor: pointer; overflow: hidden;
 }
@@ -434,20 +445,55 @@ button[data-testid="stExpandSidebarButton"] {
   background: rgba(255, 255, 255, .62);
 }
 .carol-list button.on { background: #fef3c7; }
+.carol-list li { position: relative; }
+.carol-list .carol-section {
+  grid-column: 1 / -1; margin: 4px 2px 0; color: #9f1239;
+  font-size: 11px; font-weight: 800; letter-spacing: .08em;
+}
+.carol-list button[data-index] { padding-right: 36px; }
+.carol-list .carol-heart {
+  position: absolute; top: 6px; right: 6px; z-index: 1;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: #d6d3d1; cursor: pointer; font-size: 14px;
+  box-shadow: inset 0 0 0 1px rgba(159, 18, 57, .12);
+}
+.carol-list .carol-heart.on { color: #9f1239; background: #ffe4e6; }
 .carol-list b { display: block; font-size: 13px; }
 .carol-list span { display: block; color: #a8a29e; font-size: 11px; font-weight: 700; }
 .carol-list span.fav-note,
 .carol-now .fav-note {
   display: block; margin-top: 3px; color: #9f1239; font-size: 11px; font-weight: 800; font-style: normal;
 }
+.fav-note[hidden] { display: none !important; }
+.carol-who { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.carol-who span { color: #9f1239; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.carol-who select {
+  border: 0; border-radius: 999px; padding: 6px 10px; max-width: 140px;
+  background: #fff; color: #143d2c; font-weight: 800; font-size: 12px;
+  box-shadow: inset 0 0 0 1px rgba(20, 61, 44, .12);
+}
+.carol-taste-note { margin: 0; color: #a8a29e; font-size: 11px; font-weight: 700; line-height: 1.45; }
+.carol-similar { margin-top: 8px; }
+.carol-similar[hidden] { display: none !important; }
+.carol-similar > span { display: block; color: #9f1239; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.carol-similar-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.carol-similar-row button {
+  border: 0; cursor: pointer; border-radius: 999px; padding: 5px 10px;
+  background: #fff; color: #143d2c; font-size: 12px; font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(20, 61, 44, .12);
+}
 .carol-credit { margin: 8px 2px 0; color: #a8a29e; font-size: 10px; line-height: 1.4; }
 .carol-credit a { color: #9f1239; text-decoration: none; font-weight: 700; }
 .carol-tools { display: flex; align-items: center; gap: 6px; }
 .today-badge {
-  display: inline-block; margin-top: 4px; padding: 1px 7px; border-radius: 999px;
+  display: inline-block; margin-top: 4px; margin-right: 4px; padding: 1px 7px; border-radius: 999px;
   background: #9f1239; color: #fffdf8; font-size: 10px; font-weight: 800; letter-spacing: .04em;
 }
+.carol-list span.today-badge { color: #fffdf8; }
+.carol-list span.today-badge.yesterday { background: #143d2c; }
 .carol-list button.today { box-shadow: inset 0 0 0 1.5px #e0a31a; }
+.carol-list button.yesterday { box-shadow: inset 0 0 0 1.5px #143d2c; }
+.carol-list button.mine { box-shadow: inset 0 0 0 1.5px #9f1239; }
 .carol-must {
   display: block; width: 100%; margin-top: 10px; padding: 8px 10px;
   border: 0; border-radius: 14px; cursor: pointer; text-align: left; color: #1c1917;
@@ -489,6 +535,8 @@ button[data-testid="stExpandSidebarButton"] {
 .carol.is-collapsed .carol-must,
 .carol.is-collapsed .carol-time,
 .carol.is-collapsed .carol-controls,
+.carol.is-collapsed .carol-similar,
+.carol.is-collapsed .carol-shelf,
 .carol.is-collapsed .carol-list,
 .carol.is-collapsed .carol-credit { display: none; }
 .carol.is-collapsed .carol-now {
@@ -962,7 +1010,7 @@ section[data-testid="stMain"] [data-testid="stTextInput"] input {
 @media (max-width: 800px) {
   .carol {
     grid-template-columns: 1fr;
-    grid-template-areas: "top" "must" "now" "bar" "time" "controls" "list" "credit";
+    grid-template-areas: "top" "must" "now" "bar" "time" "controls" "similar" "list" "credit";
   }
 }
 @media (max-width: 720px) {
@@ -2463,6 +2511,26 @@ LOCAL_SONGS = [
     ("메이크 잇 투 크리스마스", "Make It To Christmas · Alessia Cara", "혼자 크리스마스를 보내기 싫어, Alessia Cara - Make It To Christmas [가사_해석_자막_lyrics] [Pq7eMObh6GQ].mp3"),
     ("Attention", "NewJeans", "[단독샷캠4K] 뉴진스 'Attention' 단독샷 별도녹화│NewJeans ONE TAKE STAGE @SBS Inkigayo 220807 [c6URxEZbJP4].mp3", "must"),
 ]
+SONG_TAGS = {
+    "로스트 스타즈": ("Adam Levine", ["ballad"]),
+    "눈사람 만들래?": ("겨울왕국", ["musical", "carol"]),
+    "폴링 슬로울리": ("Glen Hansard", ["ballad"]),
+    "렛 잇 고": ("Idina Menzel", ["musical"]),
+    "시티 오브 스타즈": ("라라랜드", ["ballad", "musical"]),
+    "빅": ("BIGBANG", ["kpop"]),
+    "아이 스파이": ("NCT WISH", ["kpop"]),
+    "위드": ("RESCENE", ["kpop"]),
+    "백화요란": ("RESCENE", ["kpop"]),
+    "헤비 세레나데": ("NMIXX", ["kpop"]),
+    "퇴사할게여": ("소연", ["kpop"]),
+    "멸종위기사랑": ("이찬혁", ["ballad"]),
+    "디토": ("NewJeans", ["kpop"]),
+    "산타 텔 미": ("Ariana Grande", ["carol"]),
+    "메리 앤 해피": ("TWICE", ["carol", "kpop"]),
+    "키스 앤 텔": ("aespa", ["kpop"]),
+    "메이크 잇 투 크리스마스": ("Alessia Cara", ["carol"]),
+    "Attention": ("NewJeans", ["kpop"]),
+}
 
 
 def song_file(filename: str) -> Path | None:
@@ -2478,9 +2546,23 @@ def song_file(filename: str) -> Path | None:
     return None
 
 
+def track_tags(title: str, *, carol: bool) -> dict:
+    if carol:
+        return {"artist": "캐럴", "moods": ["carol"]}
+    artist, moods = SONG_TAGS.get(title, ("", []))
+    return {"artist": artist, "moods": list(moods)}
+
+
 def song_tracks() -> list[dict]:
     tracks = [
-        {"title": title, "english": english, "url": url, "id": url, "local": False}
+        {
+            "title": title,
+            "english": english,
+            "url": url,
+            "id": url,
+            "local": False,
+            **track_tags(title, carol=True),
+        }
         for title, english, url in CAROLS
     ]
     from streamlit.runtime import get_instance
@@ -2500,6 +2582,7 @@ def song_tracks() -> list[dict]:
             "id": filename,
             "local": not must,
             "must": must,
+            **track_tags(title, carol=False),
         }
         if title in SONG_FAVORITES:
             track["favorite"] = SONG_FAVORITES[title]
@@ -2509,6 +2592,7 @@ def song_tracks() -> list[dict]:
 
 def render_carol_script() -> str:
     payload = json.dumps(song_tracks(), ensure_ascii=False)
+    listeners = json.dumps(PEOPLE, ensure_ascii=False)
     fortunes = json.dumps(FORTUNES, ensure_ascii=False)
     colors = json.dumps(LUCKY_COLORS, ensure_ascii=False)
     bits = json.dumps(LUCKY_BITS, ensure_ascii=False)
@@ -2521,6 +2605,136 @@ def render_carol_script() -> str:
   const parentWin = window.parent;
   const parentDoc = parentWin.document;
   const tracks = __TRACKS__;
+  const listeners = __LISTENERS__;
+  const TASTE_KEY = "mlcal-taste-v1";
+  const WHO_KEY = "mlcal-who";
+  const ID_KEY = "mlcal-listener";
+  const MOOD_WEIGHT = { carol: 1, kpop: 1, ballad: 2, musical: 2 };
+  function listenerId() {
+    let id = "";
+    try { id = parentWin.localStorage.getItem(ID_KEY) || ""; } catch (error) { id = ""; }
+    if (!id) {
+      id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { parentWin.localStorage.setItem(ID_KEY, id); } catch (error) { return id; }
+    }
+    return id;
+  }
+  function whoName() {
+    let name = "";
+    try { name = parentWin.localStorage.getItem(WHO_KEY) || ""; } catch (error) { name = ""; }
+    return listeners.indexOf(name) === -1 ? "" : name;
+  }
+  function profileKey() {
+    const name = whoName();
+    return name || ("browser:" + listenerId());
+  }
+  function dayKey(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return date.getFullYear() + "-" + month + "-" + day;
+  }
+  function shiftDay(delta) {
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    date.setDate(date.getDate() + delta);
+    return dayKey(date);
+  }
+  function readAllTaste() {
+    try {
+      const raw = JSON.parse(parentWin.localStorage.getItem(TASTE_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch (error) {
+      return {};
+    }
+  }
+  function readTaste() {
+    const row = readAllTaste()[profileKey()];
+    if (!row || typeof row !== "object") return { plays: {}, favorites: [] };
+    return {
+      plays: row.plays && typeof row.plays === "object" ? row.plays : {},
+      favorites: Array.isArray(row.favorites) ? row.favorites.map(String) : []
+    };
+  }
+  function writeTaste(taste) {
+    const all = readAllTaste();
+    all[profileKey()] = { plays: taste.plays || {}, favorites: taste.favorites || [] };
+    try { parentWin.localStorage.setItem(TASTE_KEY, JSON.stringify(all)); } catch (error) { return; }
+  }
+  function notePlay(track) {
+    if (!track) return;
+    const taste = readTaste();
+    const today = shiftDay(0);
+    const id = String(track.id || track.title);
+    if (!taste.plays[today] || typeof taste.plays[today] !== "object") taste.plays[today] = {};
+    taste.plays[today][id] = (Number(taste.plays[today][id]) || 0) + 1;
+    const keep = {};
+    const oldest = shiftDay(-14);
+    Object.keys(taste.plays).forEach(function (key) {
+      if (key >= oldest) keep[key] = taste.plays[key];
+    });
+    taste.plays = keep;
+    writeTaste(taste);
+  }
+  function toggleFavorite(track) {
+    if (!track) return;
+    const taste = readTaste();
+    const id = String(track.id || track.title);
+    const at = taste.favorites.indexOf(id);
+    if (at === -1) taste.favorites.push(id);
+    else taste.favorites.splice(at, 1);
+    writeTaste(taste);
+  }
+  function isMine(track) {
+    if (!track) return false;
+    return readTaste().favorites.indexOf(String(track.id || track.title)) !== -1;
+  }
+  function rankedPlays(plays) {
+    return Object.keys(plays || {}).map(function (id) {
+      return { id: id, count: Number(plays[id]) || 0 };
+    }).filter(function (row) {
+      return row.count > 0;
+    }).sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+  }
+  function recommendation() {
+    const taste = readTaste();
+    for (let ago = 1; ago <= 7; ago += 1) {
+      const rows = rankedPlays(taste.plays[shiftDay(-ago)]);
+      if (rows.length) return { ago: ago, rows: rows };
+    }
+    return { ago: 0, rows: [] };
+  }
+  function todayTop() {
+    const rows = rankedPlays(readTaste().plays[shiftDay(0)]);
+    return rows.length ? rows[0] : null;
+  }
+  function trackById(id) {
+    const key = String(id);
+    for (let i = 0; i < tracks.length; i += 1) {
+      if (String(tracks[i].id || tracks[i].title) === key) return { track: tracks[i], index: i };
+    }
+    return null;
+  }
+  function similarIds(track, limit) {
+    if (!track) return [];
+    const scored = [];
+    tracks.forEach(function (other, itemIndex) {
+      if (other === track) return;
+      let score = 0;
+      if (track.artist && other.artist && track.artist === other.artist) score += 10;
+      (track.moods || []).forEach(function (mood) {
+        if ((other.moods || []).indexOf(mood) !== -1) score += MOOD_WEIGHT[mood] || 1;
+      });
+      if (score > 0) scored.push({ id: String(other.id || other.title), score: score, index: itemIndex });
+    });
+    scored.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.index - b.index;
+    });
+    return scored.slice(0, limit || 4).map(function (row) { return row.id; });
+  }
   function reportActivity(kind, detail) {
     const queue = parentWin.__mlPending || (parentWin.__mlPending = []);
     queue.push({
@@ -2554,68 +2768,47 @@ def render_carol_script() -> str:
     }
   }
   const host = parentDoc.querySelector(".stApp") || parentDoc.body;
+  let audio = parentDoc.getElementById("mlcal-audio");
+  if (!audio) {
+    audio = parentDoc.querySelector("#carol-panel audio") || parentDoc.createElement("audio");
+    audio.id = "mlcal-audio";
+    audio.preload = "none";
+    parentDoc.body.appendChild(audio);
+  }
+  audio.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
   let panel = parentDoc.getElementById("carol-panel");
-  if (panel && panel.dataset.build !== "songs-14") {
-    const oldAudio = panel.querySelector("audio");
-    if (oldAudio) {
-      oldAudio.pause();
-      oldAudio.removeAttribute("src");
-    }
+  if (!panel && parentWin.__mlCarolPanel && parentWin.__mlCarolPanel.dataset.build === "songs-15") {
+    panel = parentWin.__mlCarolPanel;
+  }
+  if (panel && panel.dataset.build !== "songs-15") {
     panel.remove();
     panel = null;
+    parentWin.__mlCarolPanel = null;
   }
   if (!panel) {
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
-    panel.dataset.build = "songs-14";
+    panel.dataset.build = "songs-15";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
       '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
       '<button type="button" class="carol-must" hidden><b></b><small></small><span class="must-badge">ML필수음악</span></button>',
-      '<div class="carol-now"><b></b><small></small><em class="fav-note" hidden></em></div>',
+      '<div class="carol-now"><button type="button" class="carol-now-heart" aria-label="내 최애곡">♥</button><div class="carol-now-copy"><b></b><small></small><em class="fav-note" hidden></em></div></div>',
       '<div class="carol-bar" role="slider" aria-label="재생 위치" tabindex="0"><i></i></div>',
       '<button type="button" class="carol-stop" aria-label="재생 중단">일시정지</button>',
       '<div class="carol-time"><span>0:00</span><span>0:00</span></div>',
       '<div class="carol-controls"><button type="button" data-act="prev" aria-label="이전 곡">⏮</button>',
       '<button type="button" class="play" data-act="play" aria-label="재생">▶</button>',
       '<button type="button" data-act="next" aria-label="다음 곡">⏭</button></div>',
-      '<ol class="carol-list"></ol>',
+      '<div class="carol-similar" hidden><span>비슷한 곡</span><div class="carol-similar-row"></div></div>',
+      '<div class="carol-shelf"><div class="carol-who"><span>듣는 사람</span><select aria-label="듣는 사람"></select></div><p class="carol-taste-note"></p><ol class="carol-list"></ol></div>',
       '<p class="carol-credit">캐럴 Music by <a href="https://incompetech.com/" target="_blank" rel="noopener">Kevin MacLeod</a>',
       ' · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>'
     ].join("");
     const list = panel.querySelector(".carol-list");
-    tracks.forEach(function (track, index) {
-      if (track.must) return;
-      const item = parentDoc.createElement("li");
-      const button = parentDoc.createElement("button");
-      button.type = "button";
-      button.dataset.index = String(index);
-      const name = parentDoc.createElement("b");
-      name.textContent = track.title;
-      const english = parentDoc.createElement("span");
-      english.textContent = track.english;
-      button.append(name, english);
-      if (track.today) {
-        const badge = parentDoc.createElement("span");
-        badge.className = "today-badge";
-        badge.textContent = "오늘의 노래";
-        button.appendChild(badge);
-      }
-      if (track.favorite) {
-        const note = parentDoc.createElement("span");
-        note.className = "fav-note";
-        note.textContent = track.favorite;
-        button.appendChild(note);
-      }
-      item.appendChild(button);
-      list.appendChild(item);
-    });
-    const audio = parentDoc.createElement("audio");
-    audio.preload = "none";
-    panel.appendChild(audio);
     host.appendChild(panel);
-    if (parentWin.matchMedia("(max-width: 900px)").matches) {
+    if (audio.dataset.folded === "1" || (audio.dataset.folded !== "0" && parentWin.matchMedia("(max-width: 900px)").matches)) {
       panel.classList.add("is-collapsed");
       panel.querySelector(".carol-fold").setAttribute("aria-expanded", "false");
       panel.querySelector(".carol-fold").textContent = "▾";
@@ -2651,18 +2844,53 @@ def render_carol_script() -> str:
       const whole = Math.max(0, Math.floor(value));
       return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
     }
-    function render() {
-      const track = tracks[index];
-      title.textContent = track.title;
-      english.textContent = track.today ? ("오늘의 노래 · " + track.english) : track.english;
-      if (favorite) {
-        favorite.hidden = !track.favorite;
-        favorite.textContent = track.favorite || "";
+    function paintSimilar() {
+      const box = panel.querySelector(".carol-similar");
+      const row = panel.querySelector(".carol-similar-row");
+      if (!box || !row) return;
+      const ids = similarIds(tracks[index], 4);
+      row.innerHTML = "";
+      if (!ids.length) {
+        box.hidden = true;
+        return;
       }
-      panel.querySelectorAll(".carol-list button").forEach(function (button) {
+      box.hidden = false;
+      ids.forEach(function (id) {
+        const found = trackById(id);
+        if (!found) return;
+        const button = parentDoc.createElement("button");
+        button.type = "button";
+        button.dataset.index = String(found.index);
+        button.textContent = found.track.title;
+        row.appendChild(button);
+      });
+    }
+    function render() {
+      if (!panel.isConnected) return;
+      const track = tracks[index];
+      if (!track) return;
+      title.textContent = track.title;
+      const rec = recommendation();
+      const heard = rec.rows.filter(function (row) { return row.id === String(track.id || track.title); })[0];
+      const prefix = heard ? ((rec.ago === 1 ? "어제 " + heard.count + "번 · " : "최근 " + heard.count + "번 · ")) : (track.today ? "오늘의 노래 · " : "");
+      english.textContent = prefix + track.english;
+      if (favorite) {
+        const bits = [];
+        if (isMine(track)) bits.push("내 최애곡");
+        if (track.favorite) bits.push(track.favorite);
+        favorite.hidden = !bits.length;
+        favorite.textContent = bits.join(" · ");
+      }
+      const nowHeart = panel.querySelector(".carol-now-heart");
+      if (nowHeart) {
+        const mine = isMine(track);
+        nowHeart.classList.toggle("on", mine);
+        nowHeart.setAttribute("aria-label", mine ? "최애곡 해제" : "내 최애곡");
+      }
+      panel.querySelectorAll(".carol-list button[data-index]").forEach(function (button) {
         const itemIndex = Number(button.dataset.index);
         button.classList.toggle("on", itemIndex === index);
-        button.classList.toggle("today", !!tracks[itemIndex].today);
+        if (tracks[itemIndex]) button.classList.toggle("today", !!tracks[itemIndex].today);
       });
       const mustButton = panel.querySelector(".carol-must");
       if (mustButton) mustButton.classList.toggle("on", !!tracks[index].must);
@@ -2670,6 +2898,130 @@ def render_carol_script() -> str:
       playButton.setAttribute("aria-label", audio.paused ? "재생" : "일시정지");
       const stopButton = panel.querySelector(".carol-stop");
       if (stopButton) stopButton.disabled = audio.paused || !audio.src;
+      paintSimilar();
+    }
+    function addBadge(button, text, kind) {
+      const badge = parentDoc.createElement("span");
+      badge.className = "today-badge" + (kind ? " " + kind : "");
+      badge.textContent = text;
+      button.appendChild(badge);
+    }
+    function addTrack(found, allowMust) {
+      if (!found) return "";
+      const id = String(found.track.id || found.track.title);
+      if (found.track.must && !allowMust) return "";
+      const item = parentDoc.createElement("li");
+      const button = parentDoc.createElement("button");
+      button.type = "button";
+      button.dataset.index = String(found.index);
+      const name = parentDoc.createElement("b");
+      name.textContent = found.track.title;
+      const englishName = parentDoc.createElement("span");
+      englishName.textContent = found.track.english;
+      button.append(name, englishName);
+      if (isMine(found.track)) {
+        button.classList.add("mine");
+        addBadge(button, "내 최애곡", "mine");
+      }
+      const rec = recommendation();
+      rec.rows.forEach(function (row) {
+        if (row.id !== id) return;
+        button.classList.add("yesterday");
+        addBadge(button, (rec.ago === 1 ? "어제 " : "최근 ") + row.count + "번", "yesterday");
+      });
+      if (found.track.today) addBadge(button, "오늘의 노래", "");
+      if (found.track.favorite) {
+        const note = parentDoc.createElement("span");
+        note.className = "fav-note";
+        note.textContent = found.track.favorite;
+        button.appendChild(note);
+      }
+      const heart = parentDoc.createElement("button");
+      heart.type = "button";
+      heart.className = "carol-heart" + (isMine(found.track) ? " on" : "");
+      heart.dataset.id = id;
+      heart.textContent = "♥";
+      heart.setAttribute("aria-label", isMine(found.track) ? "최애곡 해제" : "내 최애곡");
+      item.append(button, heart);
+      list.appendChild(item);
+      return id;
+    }
+    function addSection(label) {
+      const item = parentDoc.createElement("li");
+      item.className = "carol-section";
+      item.textContent = label;
+      list.appendChild(item);
+    }
+    function renderList() {
+      const seen = {};
+      list.innerHTML = "";
+      const favs = readTaste().favorites.map(trackById).filter(function (found) { return !!found; });
+      const rec = recommendation();
+      let grouped = false;
+      if (favs.length) {
+        addSection("내 최애곡");
+        grouped = true;
+        favs.forEach(function (found) {
+          const id = addTrack(found, true);
+          if (id) seen[id] = 1;
+        });
+      }
+      if (rec.rows.length) {
+        let header = false;
+        rec.rows.slice(0, 3).forEach(function (row) {
+          const found = trackById(row.id);
+          if (!found || seen[String(found.track.id || found.track.title)]) return;
+          if (!header) {
+            addSection(rec.ago === 1 ? "어제 많이 들은 곡" : "최근 많이 들은 곡");
+            header = true;
+            grouped = true;
+          }
+          const id = addTrack(found, true);
+          if (id) seen[id] = 1;
+        });
+      }
+      if (grouped) addSection("전체");
+      tracks.forEach(function (track, itemIndex) {
+        const id = String(track.id || track.title);
+        if (seen[id] || track.must) return;
+        const added = addTrack({ track: track, index: itemIndex }, false);
+        if (added) seen[added] = 1;
+      });
+    }
+    function tasteNote() {
+      const note = panel.querySelector(".carol-taste-note");
+      if (!note) return;
+      const name = whoName();
+      const prefix = name ? name + " · " : "";
+      const top = todayTop();
+      if (top) {
+        const found = trackById(top.id);
+        const label = found ? found.track.title : "이 곡";
+        note.textContent = prefix + "오늘 「" + label + "」 " + top.count + "번. 내일 이 곡을 먼저 추천해요.";
+        return;
+      }
+      const rec = recommendation();
+      if (rec.rows.length) {
+        const found = trackById(rec.rows[0].id);
+        const label = found ? found.track.title : "이 곡";
+        const when = rec.ago === 1 ? "어제" : "최근";
+        note.textContent = prefix + when + " 많이 들은 곡: 「" + label + "」";
+        return;
+      }
+      note.textContent = prefix + "재생과 최애곡은 이 브라우저에만 남아요.";
+    }
+    parentWin.__mlTasteNote = tasteNote;
+    function preferredStart() {
+      const rec = recommendation();
+      for (let i = 0; i < rec.rows.length; i += 1) {
+        const found = trackById(rec.rows[i].id);
+        if (found) return found.index;
+      }
+      let start = 0;
+      tracks.forEach(function (track, itemIndex) {
+        if (track.today) start = itemIndex;
+      });
+      return start;
     }
     function hostedUrl(url) {
       if (url.indexOf("/media/") !== 0 && url.indexOf("/app/static/") !== 0) return url;
@@ -2684,7 +3036,9 @@ def render_carol_script() -> str:
     }
     function load(next, autoplay) {
       index = (next + tracks.length) % tracks.length;
+      audio.dataset.index = String(index);
       audio.dataset.counted = "";
+      audio.dataset.tasteMark = "";
       const source = hostedUrl(tracks[index].url);
       if (audio.getAttribute("src") !== source) {
         audio.src = source;
@@ -2696,6 +3050,7 @@ def render_carol_script() -> str:
     }
     panel.querySelector(".carol-fold").addEventListener("click", function () {
       const collapsed = panel.classList.toggle("is-collapsed");
+      audio.dataset.folded = collapsed ? "1" : "0";
       this.setAttribute("aria-expanded", collapsed ? "false" : "true");
       this.textContent = collapsed ? "▾" : "▴";
       this.setAttribute("aria-label", collapsed ? "플레이리스트 펼치기" : "플레이리스트 접기");
@@ -2719,48 +3074,136 @@ def render_carol_script() -> str:
       mustButton.querySelector("small").textContent = tracks[mustIndex].english;
       mustButton.addEventListener("click", function () { load(mustIndex, true); });
     }
+    const nowHeart = panel.querySelector(".carol-now-heart");
+    if (nowHeart) {
+      nowHeart.addEventListener("click", function () {
+        toggleFavorite(tracks[index]);
+        renderList();
+        render();
+        tasteNote();
+      });
+    }
+    const whoSelect = panel.querySelector(".carol-who select");
+    if (whoSelect) {
+      const blank = parentDoc.createElement("option");
+      blank.value = "";
+      blank.textContent = "이 브라우저";
+      whoSelect.appendChild(blank);
+      listeners.forEach(function (name) {
+        const option = parentDoc.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        whoSelect.appendChild(option);
+      });
+      whoSelect.value = whoName();
+      whoSelect.addEventListener("change", function () {
+        if (whoSelect.value) parentWin.localStorage.setItem(WHO_KEY, whoSelect.value);
+        else parentWin.localStorage.removeItem(WHO_KEY);
+        renderList();
+        tasteNote();
+        if (audio.paused && (!audio.currentTime || audio.currentTime < 1)) load(preferredStart(), false);
+        else render();
+      });
+    }
+    const similarRow = panel.querySelector(".carol-similar-row");
+    if (similarRow) {
+      similarRow.addEventListener("click", function (event) {
+        const button = event.target.closest("button[data-index]");
+        if (!button) return;
+        load(Number(button.dataset.index), true);
+      });
+    }
     list.addEventListener("click", function (event) {
-      const button = event.target.closest("button");
+      const heart = event.target.closest(".carol-heart");
+      if (heart) {
+        const found = trackById(heart.dataset.id);
+        if (found) toggleFavorite(found.track);
+        renderList();
+        render();
+        tasteNote();
+        return;
+      }
+      const button = event.target.closest("button[data-index]");
       if (!button) return;
       load(Number(button.dataset.index), true);
     });
+    renderList();
+    tasteNote();
     panel.querySelector(".carol-bar").addEventListener("click", function (event) {
       if (!audio.duration) return;
       const rect = this.getBoundingClientRect();
       audio.currentTime = audio.duration * Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
     });
-    audio.addEventListener("play", function () {
-      render();
-      const track = tracks[index];
-      if (!track) return;
-      const mark = String(track.id || track.title);
-      if (audio.dataset.counted === mark) return;
-      audio.dataset.counted = mark;
-      reportActivity("play", track.title);
-    });
-    audio.addEventListener("pause", render);
-    audio.addEventListener("ended", function () {
-      const track = tracks[index];
-      if (track && track.today && parentWin.localStorage.getItem("mlcal-found-2") !== "1") {
-        parentWin.localStorage.setItem("mlcal-found-2", "1");
-        reportActivity("egg", "2");
-        parentWin.__mlEggPending = parentWin.__mlEggPending || {};
-        parentWin.__mlEggPending[2] = true;
-        parentWin.alert("2번째 이스터 에그를 찾으셨습니다");
-        if (parentWin.__mlCelebrateEgg) parentWin.__mlCelebrateEgg(2);
-      }
-      load(index + 1, true);
-    });
-    audio.addEventListener("timeupdate", function () {
+    function tick() {
+      if (!panel.isConnected) return;
       times[0].textContent = clock(audio.currentTime);
       times[1].textContent = clock(audio.duration);
       bar.style.width = audio.duration ? (audio.currentTime / audio.duration * 100) + "%" : "0";
+    }
+    parentWin.__mlTracks = tracks;
+    parentWin.__mlCarolRender = render;
+    parentWin.__mlCarolLoad = load;
+    parentWin.__mlCarolTick = tick;
+    if (!audio.dataset.wired) {
+      audio.dataset.wired = "1";
+      audio.addEventListener("play", function () {
+        if (parentWin.__mlCarolRender) parentWin.__mlCarolRender();
+        const list = parentWin.__mlTracks || [];
+        const track = list[Number(audio.dataset.index || 0)];
+        if (!track) return;
+        const mark = String(track.id || track.title);
+        if (audio.dataset.counted === mark) return;
+        audio.dataset.counted = mark;
+        reportActivity("play", track.title);
+      });
+      audio.addEventListener("pause", function () {
+        if (parentWin.__mlCarolRender) parentWin.__mlCarolRender();
+      });
+      audio.addEventListener("ended", function () {
+        const list = parentWin.__mlTracks || [];
+        const current = Number(audio.dataset.index || 0);
+        const track = list[current];
+        if (track && track.today && parentWin.localStorage.getItem("mlcal-found-2") !== "1") {
+          parentWin.localStorage.setItem("mlcal-found-2", "1");
+          reportActivity("egg", "2");
+          parentWin.__mlEggPending = parentWin.__mlEggPending || {};
+          parentWin.__mlEggPending[2] = true;
+          parentWin.alert("2번째 이스터 에그를 찾으셨습니다");
+          if (parentWin.__mlCelebrateEgg) parentWin.__mlCelebrateEgg(2);
+        }
+        if (parentWin.__mlCarolLoad) parentWin.__mlCarolLoad(current + 1, true);
+      });
+      audio.addEventListener("timeupdate", function () {
+        if (parentWin.__mlCarolTick) parentWin.__mlCarolTick();
+      });
+    }
+    if (audio.getAttribute("src")) {
+      index = Number(audio.dataset.index || 0);
+      if (!tracks[index]) index = 0;
+      render();
+      tick();
+    } else {
+      load(preferredStart(), false);
+    }
+  } else {
+    parentWin.__mlTracks = tracks;
+  }
+  parentWin.__mlCarolPanel = panel;
+  parentWin.__mlNotePlay = function (track) {
+    notePlay(track);
+    if (typeof parentWin.__mlTasteNote === "function") parentWin.__mlTasteNote();
+    if (typeof parentWin.__mlCarolRender === "function") parentWin.__mlCarolRender();
+  };
+  if (audio && !audio.dataset.tasteWired) {
+    audio.dataset.tasteWired = "1";
+    audio.addEventListener("play", function () {
+      const playing = (parentWin.__mlTracks || [])[Number(audio.dataset.index || 0)];
+      if (!playing) return;
+      const mark = String(playing.id || playing.title);
+      if (audio.dataset.tasteMark === mark) return;
+      audio.dataset.tasteMark = mark;
+      if (typeof parentWin.__mlNotePlay === "function") parentWin.__mlNotePlay(playing);
     });
-    let start = 0;
-    tracks.forEach(function (track, itemIndex) {
-      if (track.today) start = itemIndex;
-    });
-    load(start, false);
   }
 
   function place() {
@@ -2775,8 +3218,15 @@ def render_carol_script() -> str:
   }
   place();
   parentWin.requestAnimationFrame(place);
-  if (!panel.dataset.bound) {
-    panel.dataset.bound = "1";
+  if (!parentWin.__mlCarolKeep) {
+    parentWin.__mlCarolKeep = new parentWin.MutationObserver(function () {
+      const box = parentWin.__mlCarolPanel;
+      if (!box || box.dataset.build !== "songs-15") return;
+      const brand = parentDoc.querySelector(".hero .brand");
+      if (!brand || box.previousElementSibling === brand) return;
+      brand.insertAdjacentElement("afterend", box);
+    });
+    parentWin.__mlCarolKeep.observe(parentDoc.body, { childList: true, subtree: true });
     parentWin.addEventListener("resize", place);
   }
 
@@ -3142,7 +3592,7 @@ def render_carol_script() -> str:
 </script>
 </body>
 </html>
-""".replace("__TRACKS__", payload).replace("__FORTUNES__", fortunes).replace("__COLORS__", colors).replace("__BITS__", bits)
+""".replace("__TRACKS__", payload).replace("__LISTENERS__", listeners).replace("__FORTUNES__", fortunes).replace("__COLORS__", colors).replace("__BITS__", bits)
 
 
 def render_carol() -> None:
