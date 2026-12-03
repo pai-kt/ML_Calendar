@@ -347,6 +347,7 @@ button[data-testid="stExpandSidebarButton"] {
   grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
   grid-template-areas:
     "top list"
+    "must list"
     "now list"
     "bar list"
     "time list"
@@ -366,6 +367,7 @@ button[data-testid="stExpandSidebarButton"] {
   color: #1c1917;
 }
 .carol-top { grid-area: top; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.carol-must { grid-area: must; }
 .carol-now { grid-area: now; }
 .carol-bar { grid-area: bar; }
 .carol-time { grid-area: time; }
@@ -423,6 +425,32 @@ button[data-testid="stExpandSidebarButton"] {
   background: #9f1239; color: #fffdf8; font-size: 10px; font-weight: 800; letter-spacing: .04em;
 }
 .carol-list button.today { box-shadow: inset 0 0 0 1.5px #e0a31a; }
+.carol-must {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+  width: 168px; height: 168px; margin-top: 12px; padding: 16px 14px 14px;
+  border: 0; border-radius: 22px; cursor: pointer; text-align: left; overflow: hidden;
+  color: #143d2c;
+  background:
+    radial-gradient(92px 72px at 100% 0%, #fde68a, transparent 72%),
+    radial-gradient(86px 86px at 0% 100%, #fecdd3, transparent 70%),
+    linear-gradient(165deg, #fffdf8, #fff7ed);
+  box-shadow: inset 0 0 0 1.5px #e0a31a, 0 12px 24px rgba(159, 18, 57, .12);
+}
+.carol-must[hidden] { display: none; }
+.carol-must:before {
+  content: "♪"; position: absolute; top: 10px; right: 14px;
+  font-size: 30px; line-height: 1; color: #9f1239;
+}
+.must-kicker {
+  position: absolute; top: 16px; left: 14px; max-width: 108px;
+  color: #9f1239; font-size: 12px; font-weight: 800; letter-spacing: .04em; line-height: 1.35;
+}
+.carol-must b {
+  font-family: "Song Myung", "Hahmlet", serif;
+  font-size: 28px; font-weight: 400; line-height: 1.1;
+}
+.carol-must small { display: block; margin-top: 4px; color: #78716c; font-size: 12px; font-weight: 700; }
+.carol-must.on { box-shadow: inset 0 0 0 2px #9f1239, 0 12px 24px rgba(159, 18, 57, .16); }
 .egg {
   position: fixed; z-index: 130; left: 50%; top: 50%;
   width: min(460px, calc(100vw - 28px)); padding: 32px 28px 26px; text-align: center;
@@ -443,6 +471,7 @@ button[data-testid="stExpandSidebarButton"] {
   word-break: keep-all;
 }
 .carol.is-collapsed { display: flex; }
+.carol.is-collapsed .carol-must,
 .carol.is-collapsed .carol-now,
 .carol.is-collapsed .carol-bar,
 .carol.is-collapsed .carol-time,
@@ -838,7 +867,7 @@ section[data-testid="stMain"] [data-testid="stTextInput"] input {
 @media (max-width: 800px) {
   .carol {
     grid-template-columns: 1fr;
-    grid-template-areas: "top" "now" "bar" "time" "controls" "list" "credit";
+    grid-template-areas: "top" "must" "now" "bar" "time" "controls" "list" "credit";
   }
 }
 @media (max-width: 720px) {
@@ -2283,6 +2312,8 @@ LOCAL_SONGS = [
     ("헤비 세레나데", "Heavy Serenade · NMIXX", "[4K] NMIXX(엔믹스) - Heavy Serenade [불후의 명곡2 전설을 노래하다_Immortal Songs 2] _ KBS 261031 방송.mp3"),
     ("퇴사할게여", "소연", "소연 (SOYEON) - 퇴사할게여 (Narr. 기안84) [가사_Lyrics] [SEU4gUmXxrk].mp3"),
     ("멸종위기사랑", "이찬혁", "이찬혁 - 멸종위기사랑 [더 시즌즈-10CM의 쓰담쓰담] KBS 250905 방송(mp3j.cc).mp3"),
+    ("디토", "Ditto · NewJeans", "[단독샷캠4K] 뉴진스 'Ditto' 단독샷 별도녹화│NewJeans ONE TAKE STAGE @SBS Inkigayo 230115 [jUNz-uTF--E].mp3"),
+    ("Attention", "NewJeans", "[단독샷캠4K] 뉴진스 'Attention' 단독샷 별도녹화│NewJeans ONE TAKE STAGE @SBS Inkigayo 220807 [c6URxEZbJP4].mp3", "must"),
 ]
 
 
@@ -2294,12 +2325,21 @@ def song_tracks() -> list[dict]:
     from streamlit.runtime import get_instance
 
     manager = get_instance().media_file_mgr
-    for index, (title, english, filename) in enumerate(LOCAL_SONGS):
+    for index, song in enumerate(LOCAL_SONGS):
+        title, english, filename = song[0], song[1], song[2]
+        must = len(song) > 3 and song[3] == "must"
         path = MUSIC_DIR / filename
         if not path.is_file():
             continue
         url = manager.add(str(path), "audio/mpeg", f"local-song-{index}", file_name=filename)
-        tracks.append({"title": title, "english": english, "url": url, "id": filename, "local": True})
+        tracks.append({
+            "title": title,
+            "english": english,
+            "url": url,
+            "id": filename,
+            "local": not must,
+            "must": must,
+        })
     return tracks
 
 
@@ -2320,7 +2360,7 @@ def render_carol_script() -> str:
   (function pickToday() {
     const locals = [];
     tracks.forEach(function (track, index) {
-      if (track.local) locals.push(index);
+      if (track.local && !track.must) locals.push(index);
     });
     if (!locals.length) return;
     const now = new Date();
@@ -2341,7 +2381,7 @@ def render_carol_script() -> str:
   }
   const host = parentDoc.querySelector(".stApp") || parentDoc.body;
   let panel = parentDoc.getElementById("carol-panel");
-  if (panel && panel.dataset.build !== "songs-4") {
+  if (panel && panel.dataset.build !== "songs-5") {
     const oldAudio = panel.querySelector("audio");
     if (oldAudio) {
       oldAudio.pause();
@@ -2354,10 +2394,11 @@ def render_carol_script() -> str:
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
-    panel.dataset.build = "songs-4";
+    panel.dataset.build = "songs-5";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
       '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
+      '<button type="button" class="carol-must" hidden><span class="must-kicker">ML 필수음악</span><b></b><small></small></button>',
       '<div class="carol-now"><b></b><small></small></div>',
       '<div class="carol-bar" role="slider" aria-label="재생 위치" tabindex="0"><i></i></div>',
       '<div class="carol-time"><span>0:00</span><span>0:00</span></div>',
@@ -2370,6 +2411,7 @@ def render_carol_script() -> str:
     ].join("");
     const list = panel.querySelector(".carol-list");
     tracks.forEach(function (track, index) {
+      if (track.must) return;
       const item = parentDoc.createElement("li");
       const button = parentDoc.createElement("button");
       button.type = "button";
@@ -2431,10 +2473,13 @@ def render_carol_script() -> str:
       const track = tracks[index];
       title.textContent = track.title;
       english.textContent = track.today ? ("오늘의 노래 · " + track.english) : track.english;
-      panel.querySelectorAll(".carol-list button").forEach(function (button, itemIndex) {
+      panel.querySelectorAll(".carol-list button").forEach(function (button) {
+        const itemIndex = Number(button.dataset.index);
         button.classList.toggle("on", itemIndex === index);
         button.classList.toggle("today", !!tracks[itemIndex].today);
       });
+      const mustButton = panel.querySelector(".carol-must");
+      if (mustButton) mustButton.classList.toggle("on", !!tracks[index].must);
       playButton.textContent = audio.paused ? "▶" : "❚❚";
       playButton.setAttribute("aria-label", audio.paused ? "재생" : "일시정지");
     }
@@ -2461,6 +2506,14 @@ def render_carol_script() -> str:
       else if (audio.paused) audio.play().catch(function () { render(); });
       else audio.pause();
     });
+    const mustButton = panel.querySelector(".carol-must");
+    const mustIndex = tracks.findIndex(function (track) { return track.must; });
+    if (mustButton && mustIndex >= 0) {
+      mustButton.hidden = false;
+      mustButton.querySelector("b").textContent = tracks[mustIndex].title;
+      mustButton.querySelector("small").textContent = tracks[mustIndex].english;
+      mustButton.addEventListener("click", function () { load(mustIndex, true); });
+    }
     list.addEventListener("click", function (event) {
       const button = event.target.closest("button");
       if (!button) return;
