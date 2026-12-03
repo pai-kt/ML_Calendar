@@ -233,6 +233,16 @@ button[data-testid="stExpandSidebarButton"] {
   font-size: 24px; font-weight: 400; line-height: 1.25; color: #143d2c;
 }
 .fortune-body { margin: 0; font-size: 14px; line-height: 1.55; font-weight: 600; white-space: pre-line; }
+.fortune.intro {
+  text-align: center;
+  width: min(380px, calc(100vw - 24px));
+  padding: 28px 26px 24px;
+}
+.fortune.intro .fortune-body {
+  font-family: "Song Myung", "Hahmlet", serif;
+  font-size: 22px; font-weight: 400; line-height: 1.65; color: #143d2c;
+}
+.flyer.photo.hyeseon { border-radius: 18px; }
 .fortune-lines { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .fortune-lines li {
   display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px;
@@ -2048,6 +2058,11 @@ def render_photo_flyers(start: int) -> str:
                 slot="sponsor" if name == "smile.webp" else start + index,
             )
         )
+    bits.append(
+        "<div class='flyer photo hyeseon west' role='button' data-fortune='hyeseon' aria-label='손혜선 만나기' "
+        "style='top:28%;animation-duration:24s;animation-delay:-9s;width:88px;height:88px;--bob:16px'>"
+        f"<img src='{floater_uri('hyeseon.webp')}' alt=''></div>"
+    )
     return "".join(bits)
 
 
@@ -2443,6 +2458,9 @@ LOCAL_SONGS = [
     ("멸종위기사랑", "이찬혁", "이찬혁 - 멸종위기사랑 [더 시즌즈-10CM의 쓰담쓰담] KBS 250905 방송(mp3j.cc).mp3"),
     ("디토", "Ditto · NewJeans", "[단독샷캠4K] 뉴진스 'Ditto' 단독샷 별도녹화│NewJeans ONE TAKE STAGE @SBS Inkigayo 230115 [jUNz-uTF--E].mp3"),
     ("산타 텔 미", "Santa Tell Me · Ariana Grande", "🎅🏻모든 한국인이 사랑하는 국민 캐롤 _ Ariana Grande - Santa Tell Me [가사_해석_lyrics] [BBmKnbPRzbM].mp3"),
+    ("메리 앤 해피", "Merry & Happy · TWICE", "TWICE(트와이스) - Merry & Happy [가사_Lyrics] [t_Yb51g8XoU].mp3"),
+    ("키스 앤 텔", "Kiss n tell · aespa", "aespa (에스파) 'Kiss n tell' (Color Coded Lyrics).mp3"),
+    ("메이크 잇 투 크리스마스", "Make It To Christmas · Alessia Cara", "혼자 크리스마스를 보내기 싫어, Alessia Cara - Make It To Christmas [가사_해석_자막_lyrics] [Pq7eMObh6GQ].mp3"),
     ("Attention", "NewJeans", "[단독샷캠4K] 뉴진스 'Attention' 단독샷 별도녹화│NewJeans ONE TAKE STAGE @SBS Inkigayo 220807 [c6URxEZbJP4].mp3", "must"),
 ]
 
@@ -2537,7 +2555,7 @@ def render_carol_script() -> str:
   }
   const host = parentDoc.querySelector(".stApp") || parentDoc.body;
   let panel = parentDoc.getElementById("carol-panel");
-  if (panel && panel.dataset.build !== "songs-13") {
+  if (panel && panel.dataset.build !== "songs-14") {
     const oldAudio = panel.querySelector("audio");
     if (oldAudio) {
       oldAudio.pause();
@@ -2550,7 +2568,7 @@ def render_carol_script() -> str:
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
-    panel.dataset.build = "songs-13";
+    panel.dataset.build = "songs-14";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
       '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
@@ -3030,8 +3048,28 @@ def render_carol_script() -> str:
         if (event.key === "Escape") hideFortune();
       });
     }
+    if (slot === "hyeseon") {
+      card.classList.remove("win");
+      card.classList.add("intro");
+      card.querySelector(".fortune-kicker").hidden = true;
+      card.querySelector(".fortune-when").hidden = true;
+      card.querySelector(".fortune-title").hidden = true;
+      card.querySelector(".fortune-egg").hidden = true;
+      card.querySelector(".fortune-lines").hidden = true;
+      card.querySelector(".fortune-extra").hidden = true;
+      card.querySelector(".fortune-body").textContent = "안녕하세요\\n한고원 가산의 자존심\\n추천시스템의 여왕\\n손혜선입니다";
+      card.hidden = false;
+      const introWidth = card.offsetWidth || 320;
+      const introHeight = card.offsetHeight || 180;
+      card.style.left = Math.max(12, (parentWin.innerWidth - introWidth) / 2) + "px";
+      card.style.top = Math.max(72, (parentWin.innerHeight - introHeight) / 2) + "px";
+      return;
+    }
     const fortune = todayFortune(slot);
-    card.classList.remove("win");
+    card.classList.remove("win", "intro");
+    card.querySelector(".fortune-kicker").hidden = false;
+    card.querySelector(".fortune-when").hidden = false;
+    card.querySelector(".fortune-title").hidden = false;
     card.querySelector(".fortune-kicker").textContent = fortune.sponsored ? "당첨" : "오늘의 운세";
     if (fortune.sponsored) {
       void card.offsetWidth;
@@ -3087,7 +3125,7 @@ def render_carol_script() -> str:
       const y = rect.top + rect.height / 2;
       target.style.visibility = "hidden";
       const fortuneSlot = target.dataset.fortune;
-      const won = todayFortune(fortuneSlot).sponsored;
+      const won = fortuneSlot !== "hyeseon" && todayFortune(fortuneSlot).sponsored;
       burst(won ? parentWin.innerWidth / 2 : x, won ? parentWin.innerHeight / 2 : y, won);
       showFortune(x, y, fortuneSlot);
       parentWin.setTimeout(function () {
