@@ -19,8 +19,15 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 import streamlit as st
+import streamlit.components.v1 as components
 
+from mail_notice import notify_event, notify_suggestion
 from monitor_log import add_suggestion, monitoring_href, note_view, read_suggestions, render_activity_bridge
+
+_CAL_NAV = components.declare_component(
+    "mlcal_nav",
+    path=str(Path(__file__).resolve().parent / "calendar_nav"),
+)
 
 DATA_PATH = Path(__file__).with_name("events.json")
 CATALOG_PATH = DATA_PATH.with_name("catalog.json")
@@ -122,6 +129,12 @@ CSS = """
   color: #1c1917;
 }
 .block-container { padding-top: 4.6rem; padding-bottom: 3rem; max-width: 1180px; }
+html[data-play-dock="1"] [data-testid="stMain"] .block-container {
+  max-width: none;
+  width: auto;
+  margin-left: 20px;
+  margin-right: 348px;
+}
 header[data-testid="stHeader"] {
   background: linear-gradient(180deg, rgba(251, 247, 239, .96) 0%, rgba(251, 247, 239, .88) 70%, rgba(251, 247, 239, 0) 100%);
 }
@@ -484,6 +497,83 @@ button[data-testid="stExpandSidebarButton"] {
 }
 .carol-credit { margin: 8px 2px 0; color: #a8a29e; font-size: 10px; line-height: 1.4; }
 .carol-credit a { color: #9f1239; text-decoration: none; font-weight: 700; }
+.play-studio {
+  margin-top: 14px;
+  padding: 16px 14px 14px;
+  border-radius: 26px;
+  background:
+    radial-gradient(120px 70px at 100% 0%, #ffe4e6, transparent 70%),
+    linear-gradient(180deg, #fffdf8, #fff4ea);
+  border: 1px solid rgba(255, 255, 255, .92);
+  box-shadow:
+    0 16px 30px rgba(90, 48, 18, .1),
+    inset 0 0 0 1px rgba(150, 90, 30, .08);
+  color: #1c1917;
+}
+.play-studio.is-docked {
+  position: fixed;
+  z-index: 46;
+  top: 72px;
+  right: 16px;
+  width: 312px;
+  max-height: calc(100vh - 88px);
+  margin: 0;
+  overflow: auto;
+}
+.play-title {
+  margin: 2px 0 0;
+  font-family: "Song Myung", "Hahmlet", serif;
+  font-size: 26px; font-weight: 400; line-height: 1.25; color: #143d2c;
+}
+.play-note { margin: 6px 0 0; color: #a8a29e; font-size: 11px; font-weight: 700; line-height: 1.45; }
+.play-new { display: flex; gap: 6px; margin-top: 12px; }
+.play-new input {
+  flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 8px 12px;
+  background: #fff; color: #1c1917; font: 700 13px/1.2 "Noto Sans KR", sans-serif;
+  box-shadow: inset 0 0 0 1px rgba(20, 61, 44, .12);
+}
+.play-new button,
+.play-actions button,
+.play-add button {
+  border: 0; border-radius: 999px; cursor: pointer; padding: 8px 12px;
+  background: #9f1239; color: #fffdf8; font: 800 12px/1 "Noto Sans KR", sans-serif;
+}
+.play-actions button.ghost,
+.play-add button.ghost {
+  background: #fff; color: #143d2c;
+  box-shadow: inset 0 0 0 1px rgba(20, 61, 44, .12);
+}
+.play-actions button:disabled { opacity: .4; cursor: default; }
+.carol > .play-studio { grid-column: 1 / -1; }
+.play-empty { margin: 12px 2px 0; color: #78716c; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.play-card {
+  margin-top: 10px; padding: 10px 10px 12px; border-radius: 18px;
+  background: rgba(255, 255, 255, .78);
+  box-shadow: inset 0 0 0 1px rgba(120, 90, 40, .12);
+}
+.play-card.on { box-shadow: inset 0 0 0 2px #143d2c; }
+.play-card h3 { margin: 0; font-size: 14px; font-weight: 800; color: #143d2c; }
+.play-card .play-meta { margin-top: 2px; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.play-actions, .play-add { display: flex; gap: 6px; margin-top: 8px; }
+.play-add select {
+  flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 6px 8px;
+  background: #fff; color: #143d2c; font: 700 12px/1.2 "Noto Sans KR", sans-serif;
+  box-shadow: inset 0 0 0 1px rgba(20, 61, 44, .12);
+}
+.play-songs { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.play-songs li { display: flex; align-items: center; gap: 4px; }
+.play-songs button.song {
+  flex: 1; min-width: 0; text-align: left; border: 0; cursor: pointer;
+  padding: 4px 6px; border-radius: 8px; background: transparent; color: #1c1917;
+  font: 800 13px/1.3 "Noto Sans KR", sans-serif;
+}
+.play-songs button.song small { display: block; color: #a8a29e; font-size: 11px; font-weight: 700; }
+.play-songs button.x {
+  flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: #fff; color: #a8a29e; font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(120, 90, 40, .16);
+}
+.carol.is-collapsed .play-studio { display: none; }
 .carol-tools { display: flex; align-items: center; gap: 6px; }
 .today-badge {
   display: inline-block; margin-top: 4px; margin-right: 4px; padding: 1px 7px; border-radius: 999px;
@@ -1060,8 +1150,14 @@ def render_suggestion_box() -> None:
         body = st.text_area("내용", key="suggest_body", placeholder="여기에 건의를 적어 주세요", height=110)
         submitted = st.form_submit_button("남기기", type="primary")
     if submitted:
-        if add_suggestion(name, body):
+        saved = add_suggestion(name, body)
+        if saved:
             st.success("건의함에 넣었어요.")
+            mail_error = notify_suggestion(str(saved.get("name") or "익명"), str(saved.get("body") or ""), str(saved.get("t") or ""))
+            if mail_error:
+                st.warning(mail_error)
+            else:
+                st.caption("rmsxo0606@naver.com 으로 메일을 보냈어요.")
         else:
             st.warning("내용을 적어 주세요.")
     notes = list(reversed(read_suggestions()))
@@ -1306,6 +1402,8 @@ def prepare_register_form(day: date) -> None:
         st.session_state._form_ok = ""
         st.session_state._form_error = ""
         st.session_state._copy_notice = ""
+        st.session_state._mail_error = ""
+        st.session_state._mail_sent = False
 
 
 @dataclass
@@ -1587,6 +1685,11 @@ def registration_gaps(catalog: Catalog, prefix: str = "reg") -> list[str]:
     return gaps
 
 
+def remember_mail(error: str | None) -> None:
+    st.session_state._mail_error = error or ""
+    st.session_state._mail_sent = error is None
+
+
 def commit_new_event(catalog: Catalog) -> bool:
     if not st.session_state.pop("_save_event", False):
         return False
@@ -1609,18 +1712,18 @@ def commit_new_event(catalog: Catalog) -> bool:
         return False
     title = compose_title(kind, people, projects)
     notice = slack_message(kind, title, people, projects, start, end)
-    append_event(
-        {
-            "id": f"local-{uuid.uuid4().hex[:12]}",
-            "title": title,
-            "start": start.isoformat(),
-            "end": end.isoformat(),
-            "people": people,
-            "projects": projects,
-            "kind": kind,
-            "note": compose_note(title, people),
-        }
-    )
+    record = {
+        "id": f"local-{uuid.uuid4().hex[:12]}",
+        "title": title,
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+        "people": people,
+        "projects": projects,
+        "kind": kind,
+        "note": compose_note(title, people),
+    }
+    append_event(record)
+    remember_mail(notify_event("등록", record))
     st.session_state.reg_people = []
     st.session_state.reg_projects = []
     st.session_state.reg_start = start
@@ -1668,6 +1771,15 @@ def commit_pending_edit(catalog: Catalog) -> bool:
         title = current.get("title", "일정") if current else "일정"
         start = coerce_date(current["start"]) if current else date.today()
         replace_event(deleting, None)
+        removed = current or {
+            "title": title,
+            "start": start.isoformat(),
+            "end": start.isoformat(),
+            "people": [],
+            "projects": [],
+            "kind": "",
+        }
+        remember_mail(notify_event("삭제", removed))
         st.session_state.edit_id = ""
         st.session_state.selected_day = start.isoformat()
         st.session_state._form_ok_day = start.isoformat()
@@ -1692,19 +1804,22 @@ def commit_pending_edit(catalog: Catalog) -> bool:
         return False
     title = compose_title(kind, people, projects)
     notice = slack_message(kind, title, people, projects, start, end)
-    replace_event(
-        pending["id"],
-        {
-            "id": pending["id"],
-            "title": title,
-            "start": start.isoformat(),
-            "end": end.isoformat(),
-            "people": people,
-            "projects": projects,
-            "kind": kind,
-            "note": compose_note(title, people),
-        },
-    )
+    before = next((item for item in load_bundle() if item["id"] == pending["id"]), None)
+    record = {
+        "id": pending["id"],
+        "title": title,
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+        "people": people,
+        "projects": projects,
+        "kind": kind,
+        "note": compose_note(title, people),
+    }
+    replace_event(pending["id"], record)
+    before_mail = None
+    if before is not None:
+        before_mail = {**before, "start": before["start"].isoformat(), "end": before["end"].isoformat()}
+    remember_mail(notify_event("수정", record, before_mail))
     st.session_state.edit_id = ""
     st.session_state.selected_day = start.isoformat()
     st.session_state._form_ok_day = start.isoformat()
@@ -1825,6 +1940,10 @@ def render_register(day: date | None, first_day: date, last_day: date, catalog: 
         )
         if st.session_state.get("_form_ok"):
             st.success(st.session_state._form_ok)
+            if st.session_state.get("_mail_error"):
+                st.warning(st.session_state._mail_error)
+            elif st.session_state.get("_mail_sent"):
+                st.caption("rmsxo0606@naver.com 으로 메일을 보냈어요.")
         if st.session_state.get("_form_error"):
             st.error(st.session_state._form_error)
 
@@ -2067,13 +2186,15 @@ def query_params(year: int, month: int, filters: Filters, selected: str = "", ed
     return params
 
 
-def page_href(year: int, month: int, filters: Filters, day: date | None = None) -> str:
-    selected = day.isoformat() if day else ""
-    return "?" + urlencode(query_params(year, month, filters, selected))
-
-
-def edit_href(filters: Filters, day: date, event_id: str) -> str:
-    return "?" + urlencode(query_params(day.year, day.month, filters, day.isoformat(), event_id))
+def nav_attrs(day: date | None = None, edit: str = "", kind: str = "", action: str = "open") -> str:
+    bits = ["href='#'", f"data-cal='{action}'"]
+    if day is not None:
+        bits.append(f"data-day='{day.isoformat()}'")
+    if action == "open":
+        bits.append(f"data-edit='{h(edit)}'")
+    if kind:
+        bits.append(f"data-kind='{h(kind)}'")
+    return " ".join(bits)
 
 
 ORNAMENTS = ["🎁", "⭐", "🔔", "🎀", "🍬", "🧦", "✨", "🎄", "🌟", "🕯️", "🎊", "❄️"]
@@ -2231,9 +2352,8 @@ def holiday_pills(today: date) -> str:
         when = f"{day.month}월 {day.day}일 {WEEKDAY[day.weekday()]}요일"
         remain = "오늘" if left == 0 else f"D-{left}"
         spoken = f"{name} {remain}, {when}"
-        href = f"?y={day.year}&m={day.month}&d={day.isoformat()}"
         pills.append(
-            f"<a class='xmas-pill {kind}' href='{href}' title='{h(when)}' aria-label='{h(spoken)}'>"
+            f"<a class='xmas-pill {kind}' {nav_attrs(day)} title='{h(when)}' aria-label='{h(spoken)}'>"
             f"<span class='xmas-ico' aria-hidden='true'>{icon}</span>"
             f"<span class='xmas-copy'><span class='xmas-name'>{h(name)}</span>"
             f"<span class='xmas-when'>{h(when)}</span></span>"
@@ -2777,19 +2897,21 @@ def render_carol_script() -> str:
   }
   audio.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
   let panel = parentDoc.getElementById("carol-panel");
-  if (!panel && parentWin.__mlCarolPanel && parentWin.__mlCarolPanel.dataset.build === "songs-15") {
+  if (!panel && parentWin.__mlCarolPanel && parentWin.__mlCarolPanel.dataset.build === "songs-16") {
     panel = parentWin.__mlCarolPanel;
   }
-  if (panel && panel.dataset.build !== "songs-15") {
+  if (panel && panel.dataset.build !== "songs-16") {
     panel.remove();
     panel = null;
     parentWin.__mlCarolPanel = null;
   }
+  const oldStudio = parentDoc.getElementById("play-studio");
+  if (oldStudio && oldStudio.dataset.build !== "songs-16") oldStudio.remove();
   if (!panel) {
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
-    panel.dataset.build = "songs-15";
+    panel.dataset.build = "songs-16";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
       '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
@@ -3055,8 +3177,8 @@ def render_carol_script() -> str:
       this.textContent = collapsed ? "▾" : "▴";
       this.setAttribute("aria-label", collapsed ? "플레이리스트 펼치기" : "플레이리스트 접기");
     });
-    panel.querySelector('[data-act="prev"]').addEventListener("click", function () { load(index - 1, true); });
-    panel.querySelector('[data-act="next"]').addEventListener("click", function () { load(index + 1, true); });
+    panel.querySelector('[data-act="prev"]').addEventListener("click", function () { stepTrack(-1); });
+    panel.querySelector('[data-act="next"]').addEventListener("click", function () { stepTrack(1); });
     playButton.addEventListener("click", function () {
       if (!audio.src) load(index, true);
       else if (audio.paused) audio.play().catch(function () { render(); });
@@ -3072,7 +3194,11 @@ def render_carol_script() -> str:
       mustButton.hidden = false;
       mustButton.querySelector("b").textContent = tracks[mustIndex].title;
       mustButton.querySelector("small").textContent = tracks[mustIndex].english;
-      mustButton.addEventListener("click", function () { load(mustIndex, true); });
+      mustButton.addEventListener("click", function () {
+        audio.dataset.playlist = "";
+        load(mustIndex, true);
+        renderPlaylists();
+      });
     }
     const nowHeart = panel.querySelector(".carol-now-heart");
     if (nowHeart) {
@@ -3100,6 +3226,7 @@ def render_carol_script() -> str:
         if (whoSelect.value) parentWin.localStorage.setItem(WHO_KEY, whoSelect.value);
         else parentWin.localStorage.removeItem(WHO_KEY);
         renderList();
+        renderPlaylists();
         tasteNote();
         if (audio.paused && (!audio.currentTime || audio.currentTime < 1)) load(preferredStart(), false);
         else render();
@@ -3110,7 +3237,9 @@ def render_carol_script() -> str:
       similarRow.addEventListener("click", function (event) {
         const button = event.target.closest("button[data-index]");
         if (!button) return;
+        audio.dataset.playlist = "";
         load(Number(button.dataset.index), true);
+        renderPlaylists();
       });
     }
     list.addEventListener("click", function (event) {
@@ -3125,8 +3254,229 @@ def render_carol_script() -> str:
       }
       const button = event.target.closest("button[data-index]");
       if (!button) return;
+      audio.dataset.playlist = "";
       load(Number(button.dataset.index), true);
+      renderPlaylists();
     });
+    const LIST_KEY = "mlcal-playlists-v1";
+    function readPlaylists() {
+      try {
+        const raw = JSON.parse(parentWin.localStorage.getItem(LIST_KEY) || "{}");
+        const rows = raw && raw[profileKey()];
+        if (!Array.isArray(rows)) return [];
+        return rows.filter(function (row) {
+          return row && typeof row === "object" && row.id && row.name;
+        }).map(function (row) {
+          return {
+            id: String(row.id),
+            name: String(row.name).slice(0, 24),
+            songs: Array.isArray(row.songs) ? row.songs.map(String) : []
+          };
+        });
+      } catch (error) {
+        return [];
+      }
+    }
+    function writePlaylists(rows) {
+      let all = {};
+      try {
+        const raw = JSON.parse(parentWin.localStorage.getItem(LIST_KEY) || "{}");
+        if (raw && typeof raw === "object" && !Array.isArray(raw)) all = raw;
+      } catch (error) {
+        all = {};
+      }
+      all[profileKey()] = rows;
+      try { parentWin.localStorage.setItem(LIST_KEY, JSON.stringify(all)); } catch (error) { return; }
+    }
+    function activePlaylist() {
+      const id = audio.dataset.playlist || "";
+      if (!id) return null;
+      const found = readPlaylists().filter(function (row) { return row.id === id; })[0];
+      return found || null;
+    }
+    function playlistIndexes(row) {
+      const order = [];
+      (row.songs || []).forEach(function (id) {
+        const found = trackById(id);
+        if (found) order.push(found.index);
+      });
+      return order;
+    }
+    function stepTrack(delta) {
+      const row = activePlaylist();
+      const order = row ? playlistIndexes(row) : [];
+      if (!order.length) {
+        load(index + delta, true);
+        return;
+      }
+      let at = order.indexOf(index);
+      if (at < 0) at = delta > 0 ? -1 : 0;
+      load(order[(at + delta + order.length) % order.length], true);
+    }
+    parentWin.__mlCarolAfter = function () { stepTrack(1); };
+    function playInList(row, songId) {
+      audio.dataset.playlist = row.id;
+      const found = songId ? trackById(songId) : trackById((row.songs || [])[0]);
+      if (!found) return;
+      load(found.index, true);
+      renderPlaylists();
+    }
+    function renderPlaylists() {
+      const studio = parentDoc.getElementById("play-studio");
+      const boards = studio && studio.querySelector(".play-boards");
+      if (!boards) return;
+      const rows = readPlaylists();
+      const active = audio.dataset.playlist || "";
+      boards.innerHTML = "";
+      if (!rows.length) {
+        const empty = parentDoc.createElement("p");
+        empty.className = "play-empty";
+        empty.textContent = "이름을 적고 만들면, 여기에 곡을 담을 수 있어요.";
+        boards.appendChild(empty);
+        return;
+      }
+      rows.forEach(function (row) {
+        const card = parentDoc.createElement("article");
+        card.className = "play-card" + (row.id === active ? " on" : "");
+        const title = parentDoc.createElement("h3");
+        title.textContent = row.name;
+        const meta = parentDoc.createElement("p");
+        meta.className = "play-meta";
+        const count = playlistIndexes(row).length;
+        meta.textContent = count ? count + "곡" : "아직 곡이 없어요";
+        const actions = parentDoc.createElement("div");
+        actions.className = "play-actions";
+        const play = parentDoc.createElement("button");
+        play.type = "button";
+        play.textContent = row.id === active ? "재생 중" : "재생";
+        play.disabled = !count;
+        play.addEventListener("click", function () { playInList(row); });
+        const removeList = parentDoc.createElement("button");
+        removeList.type = "button";
+        removeList.className = "ghost";
+        removeList.textContent = "삭제";
+        removeList.addEventListener("click", function () {
+          if (audio.dataset.playlist === row.id) audio.dataset.playlist = "";
+          writePlaylists(readPlaylists().filter(function (item) { return item.id !== row.id; }));
+          renderPlaylists();
+        });
+        actions.append(play, removeList);
+        const songs = parentDoc.createElement("ol");
+        songs.className = "play-songs";
+        (row.songs || []).forEach(function (id) {
+          const found = trackById(id);
+          if (!found) return;
+          const item = parentDoc.createElement("li");
+          const song = parentDoc.createElement("button");
+          song.type = "button";
+          song.className = "song";
+          const name = parentDoc.createElement("b");
+          name.textContent = found.track.title;
+          const englishName = parentDoc.createElement("small");
+          englishName.textContent = found.track.english;
+          song.append(name, englishName);
+          song.addEventListener("click", function () { playInList(row, id); });
+          const drop = parentDoc.createElement("button");
+          drop.type = "button";
+          drop.className = "x";
+          drop.textContent = "×";
+          drop.setAttribute("aria-label", found.track.title + " 빼기");
+          drop.addEventListener("click", function () {
+            const next = readPlaylists().map(function (item) {
+              if (item.id !== row.id) return item;
+              return { id: item.id, name: item.name, songs: item.songs.filter(function (songId) { return songId !== id; }) };
+            });
+            writePlaylists(next);
+            renderPlaylists();
+          });
+          item.append(song, drop);
+          songs.appendChild(item);
+        });
+        const add = parentDoc.createElement("div");
+        add.className = "play-add";
+        const select = parentDoc.createElement("select");
+        select.setAttribute("aria-label", row.name + "에 담을 곡");
+        tracks.forEach(function (track) {
+          const option = parentDoc.createElement("option");
+          option.value = String(track.id || track.title);
+          option.textContent = track.title;
+          select.appendChild(option);
+        });
+        const addButton = parentDoc.createElement("button");
+        addButton.type = "button";
+        addButton.className = "ghost";
+        addButton.textContent = "담기";
+        addButton.addEventListener("click", function () {
+          const songId = select.value;
+          if (!songId) return;
+          const next = readPlaylists().map(function (item) {
+            if (item.id !== row.id || item.songs.indexOf(songId) !== -1) return item;
+            return { id: item.id, name: item.name, songs: item.songs.concat(songId).slice(0, 40) };
+          });
+          writePlaylists(next);
+          renderPlaylists();
+        });
+        const currentButton = parentDoc.createElement("button");
+        currentButton.type = "button";
+        currentButton.textContent = "지금 곡";
+        currentButton.addEventListener("click", function () {
+          const track = tracks[index];
+          if (!track) return;
+          const songId = String(track.id || track.title);
+          const next = readPlaylists().map(function (item) {
+            if (item.id !== row.id || item.songs.indexOf(songId) !== -1) return item;
+            return { id: item.id, name: item.name, songs: item.songs.concat(songId).slice(0, 40) };
+          });
+          writePlaylists(next);
+          renderPlaylists();
+        });
+        add.append(select, addButton, currentButton);
+        card.append(title, meta, actions, songs, add);
+        boards.appendChild(card);
+      });
+    }
+    function placeStudio() {
+      let studio = parentDoc.getElementById("play-studio");
+      if (!studio) {
+        studio = parentDoc.createElement("aside");
+        studio.id = "play-studio";
+        studio.className = "play-studio";
+        studio.dataset.build = "songs-16";
+        studio.innerHTML = [
+          '<p class="carol-kicker">MY LIST</p>',
+          '<h2 class="play-title">나만의 플레이리스트</h2>',
+          '<p class="play-note">만든 목록은 이 브라우저에만 남아요.</p>',
+          '<form class="play-new"><input maxlength="24" placeholder="플레이리스트 이름" aria-label="플레이리스트 이름">',
+          '<button type="submit">만들기</button></form>',
+          '<div class="play-boards"></div>'
+        ].join("");
+        studio.querySelector("form").addEventListener("submit", function (event) {
+          event.preventDefault();
+          const input = studio.querySelector("input");
+          const name = (input.value || "").replace(/\\s+/g, " ").trim().slice(0, 24);
+          if (!name) return;
+          const rows = readPlaylists();
+          if (rows.length >= 12) return;
+          rows.push({ id: "p" + Date.now().toString(36), name: name, songs: [] });
+          writePlaylists(rows);
+          input.value = "";
+          renderPlaylists();
+        });
+      }
+      const wide = parentWin.matchMedia("(min-width: 1320px)").matches;
+      if (wide) {
+        if (studio.parentElement !== parentDoc.body) parentDoc.body.appendChild(studio);
+        studio.classList.add("is-docked");
+        parentDoc.documentElement.dataset.playDock = "1";
+      } else if (panel.isConnected) {
+        if (studio.parentElement !== panel) panel.appendChild(studio);
+        studio.classList.remove("is-docked");
+        delete parentDoc.documentElement.dataset.playDock;
+      }
+      renderPlaylists();
+    }
+    parentWin.__mlPlaceStudio = placeStudio;
+    placeStudio();
     renderList();
     tasteNote();
     panel.querySelector(".carol-bar").addEventListener("click", function (event) {
@@ -3171,7 +3521,8 @@ def render_carol_script() -> str:
           parentWin.alert("2번째 이스터 에그를 찾으셨습니다");
           if (parentWin.__mlCelebrateEgg) parentWin.__mlCelebrateEgg(2);
         }
-        if (parentWin.__mlCarolLoad) parentWin.__mlCarolLoad(current + 1, true);
+        if (typeof parentWin.__mlCarolAfter === "function") parentWin.__mlCarolAfter();
+        else if (parentWin.__mlCarolLoad) parentWin.__mlCarolLoad(current + 1, true);
       });
       audio.addEventListener("timeupdate", function () {
         if (parentWin.__mlCarolTick) parentWin.__mlCarolTick();
@@ -3215,13 +3566,14 @@ def render_carol_script() -> str:
     box.style.width = "";
     box.style.top = "";
     box.style.left = "";
+    if (typeof parentWin.__mlPlaceStudio === "function") parentWin.__mlPlaceStudio();
   }
   place();
   parentWin.requestAnimationFrame(place);
   if (!parentWin.__mlCarolKeep) {
     parentWin.__mlCarolKeep = new parentWin.MutationObserver(function () {
       const box = parentWin.__mlCarolPanel;
-      if (!box || box.dataset.build !== "songs-15") return;
+      if (!box || box.dataset.build !== "songs-16") return;
       const brand = parentDoc.querySelector(".hero .brand");
       if (!brand || box.previousElementSibling === brand) return;
       brand.insertAdjacentElement("afterend", box);
@@ -3621,18 +3973,7 @@ def render_hero(today: date, year: int, month: int, monitor_url: str) -> str:
     )
 
 
-def kind_toggle_href(year: int, month: int, selected: list[str], kind: str, day: date | None) -> str:
-    if kind in selected:
-        kinds = [item for item in selected if item != kind]
-    else:
-        kinds = [*selected, kind]
-    order = {name: index for index, name in enumerate(KIND_ORDER)}
-    kinds.sort(key=lambda name: (order.get(name, len(KIND_ORDER)), name))
-    filters = Filters(who=[], kinds=kinds, projects=[], query="", color_mode="근무 상태")
-    return page_href(year, month, filters, day)
-
-
-def render_stats(events: list[dict], year: int, month: int, selected: list[str], day: date | None) -> str:
+def render_stats(events: list[dict], selected: list[str]) -> str:
     counts = Counter(event["kind"] for event in events)
     ordered = [kind for kind in KIND_ORDER if counts[kind]]
     ordered += sorted(kind for kind in counts if kind not in KIND_ORDER)
@@ -3650,7 +3991,7 @@ def render_stats(events: list[dict], year: int, month: int, selected: list[str],
         fg, bg = kind_style(kind)
         action = "해제" if checked else "추가"
         bits.append(
-            f"<a class='{css}' href='{h(kind_toggle_href(year, month, selected, kind, day))}' "
+            f"<a class='{css}' {nav_attrs(kind=kind, action='filter')} "
             f"aria-pressed='{'true' if checked else 'false'}' aria-label='{h(kind)} {action}'>"
             f"<b class='tick' aria-hidden='true'></b>"
             f"<i style='background:{bg};box-shadow:inset 0 0 0 1.5px {fg}'></i>"
@@ -3661,7 +4002,7 @@ def render_stats(events: list[dict], year: int, month: int, selected: list[str],
     return "".join(bits)
 
 
-def render_chip(event: dict, color_mode: str, href: str) -> str:
+def render_chip(event: dict, color_mode: str, day: date) -> str:
     fg, bg = chip_colors(event, color_mode)
     dots = ""
     if color_mode != "사람":
@@ -3677,7 +4018,7 @@ def render_chip(event: dict, color_mode: str, href: str) -> str:
         tip += " · " + span_text(event)
     label = chip_label(event)
     return (
-        f"<a class='chip' href='{h(href)}' style='color:{fg};background:{bg}' title='{h(tip)}' "
+        f"<a class='chip' {nav_attrs(day, event['id'])} style='color:{fg};background:{bg}' title='{h(tip)}' "
         f"aria-label='{h(label)} 수정'>"
         f"{dots}<span>{h(label)}</span></a>"
     )
@@ -3689,7 +4030,6 @@ def render_cell(
     day_events: list[dict],
     today: date,
     view_day: date | None,
-    href: str,
     color_mode: str,
     filters: Filters,
 ) -> str:
@@ -3709,14 +4049,14 @@ def render_cell(
         num_class += " sat"
     visible = day_events[:MAX_CHIPS]
     hidden = len(day_events) - len(visible)
-    chips = "".join(render_chip(event, color_mode, edit_href(filters, day, event["id"])) for event in visible)
+    chips = "".join(render_chip(event, color_mode, day) for event in visible)
     more = f"<div class='more'>+{hidden}</div>" if hidden else ""
     mark = "🎄" if day.month == 12 and day.day == 25 else ""
     summary = ", ".join(chip_label(event) for event in day_events) if day_events else "일정 없음"
     aria = f"{day.month}월 {day.day}일, {summary}"
     return (
         f"<div class='{' '.join(classes)}' data-date='{day.isoformat()}'>"
-        f"<a class='day-fill' href='{h(href)}' aria-label='{h(aria)}'></a>"
+        f"<a class='day-fill' {nav_attrs(day)} aria-label='{h(aria)}'></a>"
         f"<div class='top'><span class='{num_class}'>{day.day}</span><span class='mark'>{mark}</span></div>"
         f"<div class='evs'>{chips}{more}</div></div>"
     )
@@ -3770,8 +4110,8 @@ def visit_text(event: dict) -> str:
     return "—"
 
 
-def sheet_link(text: str, href: str) -> str:
-    return f"<a href='{h(href)}'>{h(text)}</a>"
+def sheet_link(text: str, day: date, event_id: str) -> str:
+    return f"<a {nav_attrs(day, event_id)}>{h(text)}</a>"
 
 
 def sheet_markup(title: str, headers: list[str], rows: list[list[str]]) -> str:
@@ -3785,13 +4125,12 @@ def sheet_markup(title: str, headers: list[str], rows: list[list[str]]) -> str:
     )
 
 
-def render_day_sheets(day: date, events: list[dict], filters: Filters) -> str:
+def render_day_sheets(day: date, events: list[dict]) -> str:
     field_rows = []
     leave_rows = []
     other_rows = []
     field_people = leave_people = False
     for event in events:
-        href = edit_href(filters, day, event["id"])
         names = row_names(event)
         named = bool(event["people"])
         projects = ", ".join(event["projects"]) or "—"
@@ -3800,7 +4139,7 @@ def render_day_sheets(day: date, events: list[dict], filters: Filters) -> str:
             when = "종일" if event["start"] == event["end"] else duration_text(event)
             for name in names:
                 field_rows.append([
-                    sheet_link(name, href),
+                    sheet_link(name, day, event["id"]),
                     h(when),
                     h(visit_text(event)),
                     h(projects),
@@ -3809,14 +4148,14 @@ def render_day_sheets(day: date, events: list[dict], filters: Filters) -> str:
             leave_people = leave_people or named
             for name in names:
                 leave_rows.append([
-                    sheet_link(name, href),
+                    sheet_link(name, day, event["id"]),
                     h(leave_label(event["kind"])),
                     h(duration_text(event)),
                 ])
         else:
             for name in names:
                 other_rows.append([
-                    sheet_link(name, href),
+                    sheet_link(name, day, event["id"]),
                     h(event["kind"]),
                     h(projects if projects != "—" else (event.get("note") or "—")),
                     h(duration_text(event)),
@@ -3861,7 +4200,7 @@ def render_detail(day: date | None, events: list[dict], today: date, month_has_e
             f"<div class='empty'><div class='empty-ico'>🎁</div><div><b>{h(title)}</b><p>{h(body)}</p></div></div>"
             "</section>"
         )
-    return f"<section class='detail'>{heading}{render_day_sheets(day, events, filters)}</section>"
+    return f"<section class='detail'>{heading}{render_day_sheets(day, events)}</section>"
 
 
 def render_board(
@@ -3873,7 +4212,6 @@ def render_board(
     filters: Filters,
     month_has_events: bool,
     stats_events: list[dict],
-    selected_day: date | None,
 ) -> str:
     weeks = calendar.Calendar(firstweekday=6).monthdatescalendar(year, month)
     by_day = bucket_days(filtered)
@@ -3891,7 +4229,6 @@ def render_board(
                     by_day.get(day, []),
                     today,
                     view_day,
-                    page_href(day.year, day.month, filters, day),
                     filters.color_mode,
                     filters,
                 )
@@ -3907,7 +4244,7 @@ def render_board(
         f"<div class='en'>{EN_MONTH[month].upper()}</div>"
         f"<h2>{year}년 {month}월 <em>{count}건</em></h2>"
         "</div>"
-        f"<div class='stats'>{render_stats([event for event in stats_events if overlaps_month(event, year, month)], year, month, filters.kinds, selected_day)}</div>"
+        f"<div class='stats'>{render_stats([event for event in stats_events if overlaps_month(event, year, month)], filters.kinds)}</div>"
         "</div>"
         f"<div class='cal-scroll'><div class='cal'>{''.join(headers)}{''.join(cells)}</div></div>"
         f"{render_detail(view_day, detail_events, today, month_has_events, filters)}"
@@ -3953,7 +4290,7 @@ def render_agenda(
             meta = meta_line(event)
             meta_html = f"<div class='ag-meta'>{h(meta)}</div>" if meta else ""
             rows.append(
-                f"<a class='{css}' href='{h(edit_href(filters, anchor, event['id']))}'>"
+                f"<a class='{css}' {nav_attrs(anchor, event['id'])}>"
                 f"<div class='ag-date'><b>{h(number)}</b><span>{h(sub)}</span></div>"
                 "<div class='ag-body'>"
                 f"<span class='dkind' style='color:{fg};background:{bg}'>{h(event['kind'])}</span>"
@@ -4042,8 +4379,247 @@ def sync_query(params: dict[str, str]) -> None:
             st.query_params[key] = value
 
 
+CALENDAR_PASSWORD = "ml"
+GATE_HTML = """
+<style>
+header[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+#MainMenu,
+footer,
+section[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
+button[data-testid="stExpandSidebarButton"] {
+  display: none !important;
+}
+.stApp { background: #f6f1e7 !important; }
+[data-testid="stMain"] {
+  min-height: 100vh;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+[data-testid="stMain"] .block-container {
+  min-height: 0;
+  width: min(360px, calc(100vw - 40px));
+  max-width: 360px !important;
+  padding: 0 !important;
+}
+div[data-testid="stForm"] {
+  border: 0;
+  border-radius: 28px;
+  padding: 22px 22px 18px;
+  background: #fffdf8;
+  box-shadow: 0 24px 60px rgba(90, 30, 20, .14);
+}
+div[data-testid="stForm"] [data-testid="stTextInput"] label p {
+  font-weight: 700;
+  color: #78716c;
+}
+.gate-hint {
+  margin: 2px 2px 14px;
+  color: #78716c;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.gate-hint b {
+  display: block;
+  margin-bottom: 4px;
+  color: #9f1239;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.gate-hint span { display: block; }
+</style>
+<div hidden></div>
+"""
+
+
+def require_calendar_password() -> None:
+    if st.session_state.get("calendar_ok"):
+        return
+    st.html(GATE_HTML)
+    with st.form("calendar_lock"):
+        st.markdown(
+            "<p class='gate-hint'><b>비밀번호 힌트</b><span>두글자</span><span>우리는 OO 팀이다</span></p>",
+            unsafe_allow_html=True,
+        )
+        password = st.text_input("비밀번호", type="password", placeholder="비밀번호")
+        submitted = st.form_submit_button("접속하기", type="primary", width="stretch")
+    if submitted and password == CALENDAR_PASSWORD:
+        st.session_state.calendar_ok = True
+        st.rerun()
+    if submitted:
+        st.error("비밀번호가 맞지 않아요.")
+    st.stop()
+
+
+def current_filters() -> Filters:
+    selected = [kind for kind in KIND_ORDER if kind in st.session_state.kind]
+    selected += [kind for kind in st.session_state.kind if kind not in selected]
+    return Filters(who=[], kinds=selected, projects=[], query="", color_mode="근무 상태")
+
+
+def apply_calendar_nav(payload: dict, low: int, high: int) -> None:
+    action = str(payload.get("action") or "")
+    if action == "filter":
+        kind = str(payload.get("kind") or "")
+        if kind not in st.session_state.kind and kind not in KIND_ORDER:
+            return
+        chosen = [item for item in st.session_state.kind if item != kind]
+        if kind not in st.session_state.kind:
+            chosen.append(kind)
+        order = {name: index for index, name in enumerate(KIND_ORDER)}
+        chosen.sort(key=lambda name: (order.get(name, len(KIND_ORDER)), name))
+        st.session_state.kind = chosen
+        return
+    if action != "open":
+        return
+    try:
+        picked = date.fromisoformat(str(payload.get("day") or ""))
+    except ValueError:
+        return
+    if not (low <= picked.year <= high):
+        return
+    label = month_label(picked.year, picked.month)
+    st.session_state.month_pick = label
+    st.session_state._shown_month = label
+    st.session_state.selected_day = picked.isoformat()
+    st.session_state.edit_id = str(payload.get("edit") or "")
+
+
+def paint_view(year: int, month: int, selected: str, edit: str, filters: Filters) -> None:
+    query = json.dumps("?" + urlencode(query_params(year, month, filters, selected, edit)))
+    st.html(
+        "<script>(function(){"
+        "var aside=document.querySelector('.brand-aside');"
+        "if(aside){"
+        "var name=aside.querySelector('b');"
+        "var yearText=aside.querySelector('span');"
+        f"if(name)name.textContent='{int(month)}월';"
+        f"if(yearText)yearText.textContent='{int(year)}';"
+        "}"
+        "var next=new URL(location.href);"
+        f"next.search={query};"
+        "if(next.search!==location.search)history.replaceState(history.state,'',next);"
+        "})();</script><span hidden></span>",
+        unsafe_allow_javascript=True,
+    )
+
+
+def listen_calendar_nav() -> dict | None:
+    payload = _CAL_NAV(default=None, key="mlcal_nav", tab_index=-1)
+    return payload if isinstance(payload, dict) else None
+
+
+@st.fragment
+def show_calendar(
+    events: list[dict],
+    catalog: Catalog,
+    today: date,
+    low: int,
+    high: int,
+    labels: list[str],
+) -> None:
+    payload = listen_calendar_nav()
+    token = str(payload.get("id") or "") if payload else ""
+    if token and token != st.session_state.get("_cal_nav"):
+        st.session_state._cal_nav = token
+        apply_calendar_nav(payload or {}, low, high)
+
+    if st.session_state.month_pick not in labels:
+        st.session_state.month_pick = month_label(today.year, today.month)
+    year, month = parse_month_label(st.session_state.month_pick)
+    previous, today_col, nxt, month_col = st.columns([1, 1, 1, 3], vertical_alignment="bottom", gap="small")
+    with previous:
+        if st.button("이전 달", key="prev_month", width="stretch", disabled=(year, month) == (low, 1)):
+            st.session_state.month_pick = month_label(*shift_month(year, month, -1, low, high))
+    with today_col:
+        if st.button("오늘", key="jump_today", type="primary", width="stretch"):
+            label = month_label(today.year, today.month)
+            st.session_state.month_pick = label
+            st.session_state.selected_day = today.isoformat()
+            st.session_state.edit_id = ""
+            st.session_state._shown_month = label
+    with nxt:
+        if st.button("다음 달", key="next_month", width="stretch", disabled=(year, month) == (high, 12)):
+            st.session_state.month_pick = month_label(*shift_month(year, month, 1, low, high))
+    with month_col:
+        st.selectbox("보는 달", labels, key="month_pick")
+
+    if st.session_state._shown_month != st.session_state.month_pick:
+        st.session_state.selected_day = ""
+        st.session_state.edit_id = ""
+        st.session_state._shown_month = st.session_state.month_pick
+    year, month = parse_month_label(st.session_state.month_pick)
+    filters = current_filters()
+    paint_view(
+        year,
+        month,
+        st.session_state.selected_day,
+        st.session_state.get("edit_id") or "",
+        filters,
+    )
+
+    filtered = [event for event in events if event_matches(event, filters)]
+    weeks = calendar.Calendar(firstweekday=6).monthdatescalendar(year, month)
+    grid_days = {day for week in weeks for day in week}
+    explicit = None
+    if st.session_state.selected_day:
+        try:
+            explicit = date.fromisoformat(st.session_state.selected_day)
+        except ValueError:
+            explicit = None
+    if explicit in grid_days:
+        view_day = explicit
+    elif today.year == year and today.month == month:
+        view_day = today
+    else:
+        view_day = None
+    month_events = [event for event in filtered if overlaps_month(event, year, month)]
+    raw_month = [event for event in events if overlaps_month(event, year, month)]
+    st.html(
+        "<style>" + CSS + "</style><div class='stack'>"
+        + render_board(
+            year,
+            month,
+            filtered,
+            today,
+            view_day,
+            filters,
+            bool(raw_month),
+            raw_month,
+        )
+        + "</div>"
+    )
+    render_register(view_day, date(low, 1, 1), date(high, 12, 31), catalog)
+    st.html(
+        "<style>" + CSS + "</style><div class='stack'>"
+        + render_agenda(
+            year,
+            month,
+            month_events,
+            view_day,
+            filters,
+            len(raw_month),
+        )
+        + "</div>"
+    )
+    edit_id = st.session_state.get("edit_id") or ""
+    if edit_id and any(event["id"] == edit_id for event in events):
+        edit_event_dialog(edit_id)
+    elif edit_id:
+        st.session_state.edit_id = ""
+
+
 def main() -> None:
     st.set_page_config(page_title="달력", page_icon="🎄", layout="wide", initial_sidebar_state="collapsed")
+    require_calendar_password()
     if not DATA_PATH.exists():
         st.error("events.json 파일을 찾을 수 없어요.")
         st.stop()
@@ -4082,76 +4658,9 @@ def main() -> None:
     st.html("<style>" + CSS + "</style>" + render_hero(today, year, month, monitoring_href()))
     render_activity_bridge()
     render_carol()
-    previous, today_col, nxt, month_col = st.columns([1, 1, 1, 3], vertical_alignment="bottom", gap="small")
-    with previous:
-        if st.button("이전 달", key="prev_month", width="stretch", disabled=(year, month) == (low, 1)):
-            moved = shift_month(year, month, -1, low, high)
-            st.session_state.month_pick = month_label(*moved)
-            st.rerun()
-    with today_col:
-        if st.button("오늘", key="jump_today", type="primary", width="stretch"):
-            label = month_label(today.year, today.month)
-            st.session_state.month_pick = label
-            st.session_state.selected_day = today.isoformat()
-            st.session_state._shown_month = label
-            st.rerun()
-    with nxt:
-        if st.button("다음 달", key="next_month", width="stretch", disabled=(year, month) == (high, 12)):
-            moved = shift_month(year, month, 1, low, high)
-            st.session_state.month_pick = month_label(*moved)
-            st.rerun()
-    with month_col:
-        st.selectbox("보는 달", labels, key="month_pick")
-
-    selected_kinds = [kind for kind in KIND_ORDER if kind in st.session_state.kind]
-    selected_kinds += [kind for kind in st.session_state.kind if kind not in selected_kinds]
-    filters = Filters(who=[], kinds=selected_kinds, projects=[], query="", color_mode="근무 상태")
-    filtered = [event for event in events if event_matches(event, filters)]
-    weeks = calendar.Calendar(firstweekday=6).monthdatescalendar(year, month)
-    grid_days = {day for week in weeks for day in week}
-    explicit = None
-    if st.session_state.selected_day:
-        try:
-            explicit = date.fromisoformat(st.session_state.selected_day)
-        except ValueError:
-            explicit = None
-    if explicit in grid_days:
-        view_day = explicit
-    elif today.year == year and today.month == month:
-        view_day = today
-    else:
-        view_day = None
-    month_events = [event for event in filtered if overlaps_month(event, year, month)]
-    raw_month = [event for event in events if overlaps_month(event, year, month)]
-
-    st.html(
-        "<style>" + CSS + "</style><div class='stack'>"
-        + render_board(
-            year,
-            month,
-            filtered,
-            today,
-            view_day,
-            filters,
-            bool(raw_month),
-            raw_month,
-            explicit,
-        )
-        + "</div>"
-    )
-    render_register(view_day, date(low, 1, 1), date(high, 12, 31), catalog)
-    st.html(
-        "<style>" + CSS + "</style><div class='stack'>"
-        + render_agenda(
-            year,
-            month,
-            month_events,
-            view_day,
-            filters,
-            len(raw_month),
-        )
-        + "</div>"
-    )
+    show_calendar(events, catalog, today, low, high, labels)
+    year, month = parse_month_label(st.session_state.month_pick)
+    filters = current_filters()
     st.download_button(
         "전체 일정 CSV 내려받기",
         data=events_csv(events),
@@ -4169,11 +4678,6 @@ def main() -> None:
         "<span>달력 구매 문의(선제시) : 우리은행 1002450492428 서근태</span>"
         "</div>"
     )
-    edit_id = st.session_state.get("edit_id") or ""
-    if edit_id and any(event["id"] == edit_id for event in events):
-        edit_event_dialog(edit_id)
-    elif edit_id:
-        st.session_state.edit_id = ""
     sync_query(query_params(year, month, filters, st.session_state.selected_day, st.session_state.get("edit_id") or ""))
 
 

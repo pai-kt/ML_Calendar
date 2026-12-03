@@ -127,7 +127,7 @@ def consume_activity(payload: object) -> None:
         del seen[:-200]
 
 
-def add_suggestion(name: str, body: str) -> bool:
+def add_suggestion(name: str, body: str) -> dict | None:
     text = body.strip()[:1000]
     if not text:
         return False
@@ -148,8 +148,8 @@ def add_suggestion(name: str, body: str) -> bool:
             finally:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
     except OSError:
-        return False
-    return True
+        return None
+    return record
 
 
 def read_suggestions() -> list[dict]:

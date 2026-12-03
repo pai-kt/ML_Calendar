@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+</head>
+<body>
+<script>
+(function () {
+  function send(type, data) {
+    var message = { isStreamlitMessage: true, type: type };
+    if (data) {
+      Object.keys(data).forEach(function (key) { message[key] = data[key]; });
+    }
+    window.parent.postMessage(message, "*");
+  }
+  send("streamlit:componentReady", { apiVersion: 1 });
+  send("streamlit:setFrameHeight", { height: 0 });
+
+  var parent = window.parent;
+  var parentDoc = parent.document;
+  parent.__mlCalSend = function (value) {
+    send("streamlit:setComponentValue", { value: value, dataType: "json" });
+  };
+  if (parentDoc.documentElement.dataset.calNav) return;
+  parentDoc.documentElement.dataset.calNav = "1";
+  parentDoc.addEventListener("click", function (event) {
+    var link = event.target.closest && event.target.closest("a[data-cal]");
+    if (!link) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof parent.__mlCalSend !== "function") return;
+    parent.__mlCalSend({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      action: link.dataset.cal || "open",
+      day: link.dataset.day || "",
+      edit: link.dataset.edit || "",
+      kind: link.dataset.kind || ""
+    });
+  }, true);
+})();
+</script>
+</body>
+</html>
