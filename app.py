@@ -465,14 +465,27 @@ button[data-testid="stExpandSidebarButton"] {
   font-size: 32px; font-weight: 400; line-height: 1.45; color: #9f1239;
   word-break: keep-all;
 }
-.carol.is-collapsed { display: flex; }
+.carol-stop { display: none; }
+.carol.is-collapsed {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.carol.is-collapsed .carol-top { flex: none; }
 .carol.is-collapsed .carol-must,
-.carol.is-collapsed .carol-now,
-.carol.is-collapsed .carol-bar,
 .carol.is-collapsed .carol-time,
 .carol.is-collapsed .carol-controls,
 .carol.is-collapsed .carol-list,
 .carol.is-collapsed .carol-credit { display: none; }
+.carol.is-collapsed .carol-now {
+  flex: 0 1 180px; margin: 0; font-size: 13px;
+}
+.carol.is-collapsed .carol-now small { display: none; }
+.carol.is-collapsed .carol-bar { flex: 1 1 120px; margin: 0; }
+.carol.is-collapsed .carol-stop {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 34px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #9f1239; color: #fffdf8; font-size: 13px; font-weight: 800;
+}
+.carol.is-collapsed .carol-stop:disabled { opacity: .4; cursor: default; }
 .brand {
   display: flex;
   align-items: center;
@@ -2424,7 +2437,7 @@ def render_carol_script() -> str:
   }
   const host = parentDoc.querySelector(".stApp") || parentDoc.body;
   let panel = parentDoc.getElementById("carol-panel");
-  if (panel && panel.dataset.build !== "songs-9") {
+  if (panel && panel.dataset.build !== "songs-10") {
     const oldAudio = panel.querySelector("audio");
     if (oldAudio) {
       oldAudio.pause();
@@ -2437,13 +2450,14 @@ def render_carol_script() -> str:
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
-    panel.dataset.build = "songs-9";
+    panel.dataset.build = "songs-10";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
       '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
       '<button type="button" class="carol-must" hidden><b></b><small></small><span class="must-badge">ML필수음악</span></button>',
       '<div class="carol-now"><b></b><small></small></div>',
       '<div class="carol-bar" role="slider" aria-label="재생 위치" tabindex="0"><i></i></div>',
+      '<button type="button" class="carol-stop" aria-label="재생 중단">일시정지</button>',
       '<div class="carol-time"><span>0:00</span><span>0:00</span></div>',
       '<div class="carol-controls"><button type="button" data-act="prev" aria-label="이전 곡">⏮</button>',
       '<button type="button" class="play" data-act="play" aria-label="재생">▶</button>',
@@ -2525,6 +2539,8 @@ def render_carol_script() -> str:
       if (mustButton) mustButton.classList.toggle("on", !!tracks[index].must);
       playButton.textContent = audio.paused ? "▶" : "❚❚";
       playButton.setAttribute("aria-label", audio.paused ? "재생" : "일시정지");
+      const stopButton = panel.querySelector(".carol-stop");
+      if (stopButton) stopButton.disabled = audio.paused || !audio.src;
     }
     function hostedUrl(url) {
       if (url.indexOf("/media/") !== 0 && url.indexOf("/app/static/") !== 0) return url;
@@ -2560,6 +2576,10 @@ def render_carol_script() -> str:
       if (!audio.src) load(index, true);
       else if (audio.paused) audio.play().catch(function () { render(); });
       else audio.pause();
+    });
+    panel.querySelector(".carol-stop").addEventListener("click", function () {
+      audio.pause();
+      render();
     });
     const mustButton = panel.querySelector(".carol-must");
     const mustIndex = tracks.findIndex(function (track) { return track.must; });
@@ -2652,10 +2672,13 @@ def render_carol_script() -> str:
   parentWin.__mlNoteCatch = function (id) {
     const caught = readCaught();
     const key = String(id);
-    if (caught.indexOf(key) === -1) caught.push(key);
+    if (!key || caught.indexOf(key) !== -1) return false;
+    caught.push(key);
     parentWin.localStorage.setItem("mlcal-caught", JSON.stringify(caught));
     syncFloaterTotal();
-    return caught.length >= 5;
+    const progress = Number(parentWin.localStorage.getItem("mlcal-egg3-progress") || 0) + 1;
+    parentWin.localStorage.setItem("mlcal-egg3-progress", String(progress));
+    return progress >= 5;
   };
   parentWin.__mlShowEgg3 = function () {
     if (parentWin.localStorage.getItem("mlcal-egg3") === "1") return;
