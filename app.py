@@ -417,6 +417,31 @@ button[data-testid="stExpandSidebarButton"] {
 .carol-list span { display: block; color: #a8a29e; font-size: 11px; font-weight: 700; }
 .carol-credit { margin: 8px 2px 0; color: #a8a29e; font-size: 10px; line-height: 1.4; }
 .carol-credit a { color: #9f1239; text-decoration: none; font-weight: 700; }
+.carol-tools { display: flex; align-items: center; gap: 6px; }
+.today-badge {
+  display: inline-block; margin-top: 4px; padding: 1px 7px; border-radius: 999px;
+  background: #9f1239; color: #fffdf8; font-size: 10px; font-weight: 800; letter-spacing: .04em;
+}
+.carol-list button.today { box-shadow: inset 0 0 0 1.5px #e0a31a; }
+.egg {
+  position: fixed; z-index: 130; left: 50%; top: 50%;
+  width: min(460px, calc(100vw - 28px)); padding: 32px 28px 26px; text-align: center;
+  border-radius: 28px; border: 3px solid #e0a31a; color: #1c1917;
+  background:
+    radial-gradient(circle at 50% 0%, #ffe08a, transparent 46%),
+    radial-gradient(circle at 0% 100%, #fecdd3, transparent 42%),
+    linear-gradient(180deg, #fffaf0, #fff);
+  box-shadow: 0 28px 70px rgba(159, 18, 57, .28), 0 0 0 8px rgba(224, 163, 26, .28);
+  transform: translate(-50%, -50%);
+  animation: win-pop .48s cubic-bezier(.16, 1.4, .36, 1);
+}
+.egg[hidden] { display: none !important; }
+.egg-kicker { margin: 0; color: #9f1239; font-size: 13px; font-weight: 800; letter-spacing: .28em; }
+.egg h3 {
+  margin: 14px 0 0; font-family: "Song Myung", "Hahmlet", serif;
+  font-size: 32px; font-weight: 400; line-height: 1.45; color: #9f1239;
+  word-break: keep-all;
+}
 .carol.is-collapsed { display: flex; }
 .carol.is-collapsed .carol-now,
 .carol.is-collapsed .carol-bar,
@@ -770,6 +795,23 @@ button[data-testid="stExpandSidebarButton"] {
 .ag-body { min-width: 0; }
 .ag-title { font-weight: 700; word-break: keep-all; }
 .ag-meta { color: #57534e; font-size: 13px; margin-top: 2px; word-break: keep-all; }
+.colophon {
+  margin: 28px 4px 8px; padding: 18px 18px 16px; text-align: center;
+  border-radius: 22px; color: #57534e;
+  background:
+    radial-gradient(120px 50px at 50% 0%, #ffe4e6, transparent 70%),
+    rgba(255, 253, 248, .72);
+  border: 1px solid rgba(120, 90, 40, .12);
+}
+.colophon b {
+  display: block; margin: 0; color: #9f1239; letter-spacing: .14em;
+  font-size: 11px; font-weight: 800;
+}
+.colophon p {
+  margin: 8px 0 0; font-family: "Song Myung", "Hahmlet", serif;
+  font-size: 18px; line-height: 1.45; color: #143d2c; word-break: keep-all;
+}
+.colophon span { display: block; margin-top: 8px; font-size: 13px; font-weight: 700; line-height: 1.5; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .key {
@@ -2227,13 +2269,42 @@ CAROLS = [
     ("호두까기 인형", "Dance of the Sugar Plum Fairy", "https://upload.wikimedia.org/wikipedia/commons/d/d1/Dance_of_the_Sugar_Plum_Fairy_%28ISRC_USUAN1100625%29.mp3"),
     ("천사들의 노래", "Angels We Have Heard on High", "https://upload.wikimedia.org/wikipedia/commons/2/2f/Angels_We_Have_Heard_on_High_%28ISRC_USUAN1100329%29.mp3"),
 ]
+MUSIC_DIR = Path(__file__).with_name("music")
+LOCAL_SONGS = [
+    ("로스트 스타즈", "Lost Stars · Adam Levine", "Adam Levine - Lost Stars (from Begin Again).mp3"),
+    ("눈사람 만들래?", "Do You Want to Build a Snowman", "Do You Want to Build a Snowman (From FrozenSing-Along).mp3"),
+    ("폴링 슬로울리", "Falling Slowly · Glen Hansard", "Glen Hansard, Marketa Irglova - Falling Slowly (Official Video) [k8mtXwtapX4].mp3"),
+    ("렛 잇 고", "Let It Go · Idina Menzel", "Idina Menzel - Let It Go (from Frozen) (Official Video).mp3"),
+    ("시티 오브 스타즈", "City of Stars", "city of stars [hIUlcH87kt8].mp3"),
+    ("빅", "BiiiG · BIGBANG", "BIGBANG - ‘BiiiG’ MV(mp3j.cc).mp3"),
+    ("아이 스파이", "I SPY · NCT WISH", "NCT WISH 'I SPY' Lyrics (엔시티 위시 I SPY 가사) [Color Coded Han_Rom_Eng] _ ShadowByYoongi [i3iNXG_BTIw].mp3"),
+    ("위드", "With · RESCENE", "RESCENE (리센느) - With [가사_Lyrics].mp3"),
+    ("백화요란", "Inside Out · RESCENE", "RESCENE(리센느) - 백화요란 (Inside Out) [싱크가사_Lyric Video] [ZAbNfX-2bwM] (1).mp3"),
+    ("헤비 세레나데", "Heavy Serenade · NMIXX", "[4K] NMIXX(엔믹스) - Heavy Serenade [불후의 명곡2 전설을 노래하다_Immortal Songs 2] _ KBS 261031 방송.mp3"),
+    ("퇴사할게여", "소연", "소연 (SOYEON) - 퇴사할게여 (Narr. 기안84) [가사_Lyrics] [SEU4gUmXxrk].mp3"),
+    ("멸종위기사랑", "이찬혁", "이찬혁 - 멸종위기사랑 [더 시즌즈-10CM의 쓰담쓰담] KBS 250905 방송(mp3j.cc).mp3"),
+]
+
+
+def song_tracks() -> list[dict]:
+    tracks = [
+        {"title": title, "english": english, "url": url, "id": url, "local": False}
+        for title, english, url in CAROLS
+    ]
+    from streamlit.runtime import get_instance
+
+    manager = get_instance().media_file_mgr
+    for index, (title, english, filename) in enumerate(LOCAL_SONGS):
+        path = MUSIC_DIR / filename
+        if not path.is_file():
+            continue
+        url = manager.add(str(path), "audio/mpeg", f"local-song-{index}", file_name=filename)
+        tracks.append({"title": title, "english": english, "url": url, "id": filename, "local": True})
+    return tracks
 
 
 def render_carol_script() -> str:
-    payload = json.dumps(
-        [{"title": title, "english": english, "url": url} for title, english, url in CAROLS],
-        ensure_ascii=False,
-    )
+    payload = json.dumps(song_tracks(), ensure_ascii=False)
     fortunes = json.dumps(FORTUNES, ensure_ascii=False)
     colors = json.dumps(LUCKY_COLORS, ensure_ascii=False)
     bits = json.dumps(LUCKY_BITS, ensure_ascii=False)
@@ -2246,6 +2317,16 @@ def render_carol_script() -> str:
   const parentWin = window.parent;
   const parentDoc = parentWin.document;
   const tracks = __TRACKS__;
+  (function pickToday() {
+    const locals = [];
+    tracks.forEach(function (track, index) {
+      if (track.local) locals.push(index);
+    });
+    if (!locals.length) return;
+    const now = new Date();
+    const key = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    tracks[locals[(key * 17) % locals.length]].today = true;
+  })();
   const frame = window.frameElement;
   if (frame) {
     frame.style.display = "none";
@@ -2260,13 +2341,23 @@ def render_carol_script() -> str:
   }
   const host = parentDoc.querySelector(".stApp") || parentDoc.body;
   let panel = parentDoc.getElementById("carol-panel");
+  if (panel && panel.dataset.build !== "songs-4") {
+    const oldAudio = panel.querySelector("audio");
+    if (oldAudio) {
+      oldAudio.pause();
+      oldAudio.removeAttribute("src");
+    }
+    panel.remove();
+    panel = null;
+  }
   if (!panel) {
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
+    panel.dataset.build = "songs-4";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
-      '<button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div>',
+      '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
       '<div class="carol-now"><b></b><small></small></div>',
       '<div class="carol-bar" role="slider" aria-label="재생 위치" tabindex="0"><i></i></div>',
       '<div class="carol-time"><span>0:00</span><span>0:00</span></div>',
@@ -2274,7 +2365,7 @@ def render_carol_script() -> str:
       '<button type="button" class="play" data-act="play" aria-label="재생">▶</button>',
       '<button type="button" data-act="next" aria-label="다음 곡">⏭</button></div>',
       '<ol class="carol-list"></ol>',
-      '<p class="carol-credit">Music by <a href="https://incompetech.com/" target="_blank" rel="noopener">Kevin MacLeod</a>',
+      '<p class="carol-credit">캐럴 Music by <a href="https://incompetech.com/" target="_blank" rel="noopener">Kevin MacLeod</a>',
       ' · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>'
     ].join("");
     const list = panel.querySelector(".carol-list");
@@ -2288,6 +2379,12 @@ def render_carol_script() -> str:
       const english = parentDoc.createElement("span");
       english.textContent = track.english;
       button.append(name, english);
+      if (track.today) {
+        const badge = parentDoc.createElement("span");
+        badge.className = "today-badge";
+        badge.textContent = "오늘의 노래";
+        button.appendChild(badge);
+      }
       item.appendChild(button);
       list.appendChild(item);
     });
@@ -2308,6 +2405,23 @@ def render_carol_script() -> str:
     const times = panel.querySelectorAll(".carol-time span");
     const playButton = panel.querySelector('[data-act="play"]');
 
+    if (!parentDoc.documentElement.dataset.eggBound) {
+      parentDoc.documentElement.dataset.eggBound = "1";
+      parentDoc.addEventListener("click", function (event) {
+        parentDoc.querySelectorAll("#egg-card, #egg3-card").forEach(function (card) {
+          if (card.hidden) return;
+          if (card.contains(event.target)) return;
+          card.hidden = true;
+        });
+      });
+      parentDoc.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        parentDoc.querySelectorAll("#egg-card, #egg3-card").forEach(function (card) {
+          card.hidden = true;
+        });
+      });
+    }
+
     function clock(value) {
       if (!Number.isFinite(value)) return "0:00";
       const whole = Math.max(0, Math.floor(value));
@@ -2316,9 +2430,10 @@ def render_carol_script() -> str:
     function render() {
       const track = tracks[index];
       title.textContent = track.title;
-      english.textContent = track.english;
+      english.textContent = track.today ? ("오늘의 노래 · " + track.english) : track.english;
       panel.querySelectorAll(".carol-list button").forEach(function (button, itemIndex) {
         button.classList.toggle("on", itemIndex === index);
+        button.classList.toggle("today", !!tracks[itemIndex].today);
       });
       playButton.textContent = audio.paused ? "▶" : "❚❚";
       playButton.setAttribute("aria-label", audio.paused ? "재생" : "일시정지");
@@ -2358,13 +2473,24 @@ def render_carol_script() -> str:
     });
     audio.addEventListener("play", render);
     audio.addEventListener("pause", render);
-    audio.addEventListener("ended", function () { load(index + 1, true); });
+    audio.addEventListener("ended", function () {
+      const track = tracks[index];
+      if (track && track.today && parentWin.localStorage.getItem("mlcal-egg2-song") !== "1") {
+        parentWin.localStorage.setItem("mlcal-egg2-song", "1");
+        parentWin.alert("2번째 이스터 에그를 찾으셨습니다");
+      }
+      load(index + 1, true);
+    });
     audio.addEventListener("timeupdate", function () {
       times[0].textContent = clock(audio.currentTime);
       times[1].textContent = clock(audio.duration);
       bar.style.width = audio.duration ? (audio.currentTime / audio.duration * 100) + "%" : "0";
     });
-    load(0, false);
+    let start = 0;
+    tracks.forEach(function (track, itemIndex) {
+      if (track.today) start = itemIndex;
+    });
+    load(start, false);
   }
 
   function place() {
@@ -2383,6 +2509,71 @@ def render_carol_script() -> str:
     panel.dataset.bound = "1";
     parentWin.addEventListener("resize", place);
   }
+
+  function readCaught() {
+    try {
+      const raw = JSON.parse(parentWin.localStorage.getItem("mlcal-caught") || "[]");
+      return Array.isArray(raw) ? raw.map(String) : [];
+    } catch (error) {
+      return [];
+    }
+  }
+  function syncFloaterTotal() {
+    const seen = {};
+    readCaught().forEach(function (id) { seen[id] = 1; });
+    parentDoc.querySelectorAll(".flyer, .flake").forEach(function (node) {
+      if (node.dataset.fortune) seen[String(node.dataset.fortune)] = 1;
+    });
+    const total = Object.keys(seen).length;
+    const prev = Number(parentWin.localStorage.getItem("mlcal-floater-total") || 0);
+    const next = Math.max(prev, total);
+    if (next !== prev) parentWin.localStorage.setItem("mlcal-floater-total", String(next));
+    return next;
+  }
+  function sweepCaught() {
+    if (!parentDoc.querySelector(".sky, .snow")) return;
+    const caught = readCaught();
+    parentDoc.querySelectorAll(".flyer, .flake").forEach(function (node) {
+      if (caught.indexOf(String(node.dataset.fortune)) !== -1) node.remove();
+    });
+    syncFloaterTotal();
+  }
+  parentWin.__mlNoteCatch = function (id) {
+    const caught = readCaught();
+    const key = String(id);
+    if (caught.indexOf(key) === -1) caught.push(key);
+    parentWin.localStorage.setItem("mlcal-caught", JSON.stringify(caught));
+    const total = syncFloaterTotal();
+    const left = parentDoc.querySelectorAll(".flyer, .flake").length;
+    return left === 0 && total > 0 && caught.length >= total;
+  };
+  parentWin.__mlShowEgg3 = function () {
+    if (parentWin.localStorage.getItem("mlcal-egg3") === "1") return;
+    parentWin.localStorage.setItem("mlcal-egg3", "1");
+    let card = parentDoc.getElementById("egg3-card");
+    if (!card) {
+      card = parentDoc.createElement("aside");
+      card.id = "egg3-card";
+      card.className = "egg";
+      card.innerHTML = [
+        '<button type="button" class="fortune-close" aria-label="닫기">×</button>',
+        '<p class="egg-kicker">EASTER EGG</p>',
+        '<h3>3번째 이스터 에그를<br>찾으셨습니다</h3>'
+      ].join("");
+      parentDoc.body.appendChild(card);
+      card.querySelector("button").addEventListener("click", function (event) {
+        event.stopPropagation();
+        card.hidden = true;
+      });
+    }
+    const flash = parentDoc.createElement("div");
+    flash.className = "win-flash";
+    parentDoc.body.appendChild(flash);
+    parentWin.setTimeout(function () { flash.remove(); }, 900);
+    card.hidden = false;
+  };
+  sweepCaught();
+  parentWin.requestAnimationFrame(sweepCaught);
 })();
 (function () {
   const parentWin = window.parent;
@@ -2528,7 +2719,12 @@ def render_carol_script() -> str:
       const won = todayFortune(fortuneSlot).sponsored;
       burst(won ? parentWin.innerWidth / 2 : x, won ? parentWin.innerHeight / 2 : y, won);
       showFortune(x, y, fortuneSlot);
-      parentWin.setTimeout(function () { target.remove(); }, 40);
+      parentWin.setTimeout(function () {
+        target.remove();
+        if (fortuneSlot && parentWin.__mlNoteCatch && parentWin.__mlNoteCatch(fortuneSlot)) {
+          if (parentWin.__mlShowEgg3) parentWin.__mlShowEgg3();
+        }
+      }, 40);
       return;
     }
     if (card && !card.hidden && !card.contains(event.target)) card.hidden = true;
@@ -3097,6 +3293,14 @@ def main() -> None:
         mime="text/csv",
         key="download_all_events",
         width="content",
+    )
+    st.html(
+        "<style>" + CSS + "</style>"
+        "<div class='colophon'>"
+        "<b>COPYRIGHT</b>"
+        "<p>이 달력의 저작권은, 아무래도, 서근태 님께 있습니다.</p>"
+        "<span>달력 구매 문의(선제시) : 우리은행 1002450492428 서근태</span>"
+        "</div>"
     )
     edit_id = st.session_state.get("edit_id") or ""
     if edit_id and any(event["id"] == edit_id for event in events):

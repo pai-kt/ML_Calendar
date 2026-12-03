@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/check-data-before-push.py",
+        "matcher": "git\\s+push\\b",
+        "failClosed": true
+      }
+    ]
+  }
+}

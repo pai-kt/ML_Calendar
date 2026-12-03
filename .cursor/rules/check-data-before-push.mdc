@@ -1,0 +1,10 @@
+---
+description: git push 전에 data 일정이 events.json에 다 들어갔는지 확인한다
+alwaysApply: true
+---
+
+# 푸시 전 일정 확인
+
+`git push` 전에는 `python3 scripts/check_data.py HEAD`로 `data/`의 일정이 그 커밋의 `events.json`에 모두 들어갔는지 확인한다. 검사가 실패하면 푸시하지 않는다. `--no-verify`로 훅을 건너뛰지 않는다.
+
+빠진 일정은 `data/`의 해당 행을 기준으로 `events.json`에 넣은 뒤 다시 검사한다. 달력에만 있고 `data/`에 없는 일정은 푸시를 막지 않는다.
