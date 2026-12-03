@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+</head>
+<body>
+<script>
+(function () {
+  function send(type, data) {
+    var message = { isStreamlitMessage: true, type: type };
+    if (data) {
+      Object.keys(data).forEach(function (key) { message[key] = data[key]; });
+    }
+    window.parent.postMessage(message, "*");
+  }
+  send("streamlit:componentReady", { apiVersion: 1 });
+  send("streamlit:setFrameHeight", { height: 0 });
+
+  var parent = window.parent;
+  parent.__mlPending = parent.__mlPending || [];
+  parent.__mlFlush = function () {
+    var queue = parent.__mlPending || [];
+    if (!queue.length) return;
+    if (queue.length > 40) queue.splice(0, queue.length - 40);
+    var last = queue[queue.length - 1];
+    var signature = (last && last.id ? last.id : "") + ":" + queue.length;
+    if (parent.__mlSent === signature) return;
+    parent.__mlSent = signature;
+    send("streamlit:setComponentValue", {
+      value: { events: queue.slice() },
+      dataType: "json"
+    });
+  };
+  parent.__mlFlush();
+})();
+</script>
+</body>
+</html>

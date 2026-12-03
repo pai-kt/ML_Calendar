@@ -20,6 +20,8 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
+from monitor_log import add_suggestion, monitoring_href, note_view, read_suggestions, render_activity_bridge
+
 DATA_PATH = Path(__file__).with_name("events.json")
 CATALOG_PATH = DATA_PATH.with_name("catalog.json")
 SLACK_SHARE = "근태 공유"
@@ -518,6 +520,24 @@ button[data-testid="stExpandSidebarButton"] {
   font-weight: 800;
   letter-spacing: .26em;
 }
+.monitor-link {
+  letter-spacing: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #9f1239;
+  color: #fffdf8;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.monitor-link:hover { background: #881337; }
+div[data-testid="stCustomComponentV1"] {
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+}
 .kicker:before {
   content: "";
   width: 7px;
@@ -540,8 +560,8 @@ button[data-testid="stExpandSidebarButton"] {
 .nest i {
   width: 18px; height: 24px;
   border-radius: 50% 50% 48% 48% / 60% 60% 40% 40%;
-  background: rgba(255, 253, 248, .7);
-  box-shadow: inset 0 0 0 1.5px rgba(120, 90, 40, .4), inset 5px 4px 0 rgba(255, 255, 255, .7);
+  background: #f4f1ea;
+  box-shadow: inset 0 0 0 1.5px #b9b1a6;
 }
 .nest i.lit {
   background: radial-gradient(circle at 42% 38%, #fffceb 0%, #ffe08a 48%, #f6b73c 100%);
@@ -889,6 +909,23 @@ button[data-testid="stExpandSidebarButton"] {
   font-size: 18px; line-height: 1.45; color: #143d2c; word-break: keep-all;
 }
 .colophon span { display: block; margin-top: 8px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.suggest-list { display: grid; gap: 8px; margin: 4px 0 18px; }
+.suggest-card {
+  padding: 12px 14px; border-radius: 16px; text-align: left;
+  background: rgba(255, 253, 248, .9);
+  border: 1px solid rgba(120, 90, 40, .12);
+}
+.suggest-card b { color: #9f1239; font-size: 13px; }
+.suggest-card time { margin-left: 8px; color: #a8a29e; font-size: 12px; font-weight: 700; }
+.suggest-card p {
+  margin: 6px 0 0; color: #1c1917; font-size: 15px; line-height: 1.55;
+  white-space: pre-wrap; word-break: keep-all;
+}
+.suggest-empty { margin: 0 2px 16px; color: #78716c; font-weight: 600; }
+.st-key-suggest_name input,
+.st-key-suggest_body textarea {
+  font-size: 16px !important; font-weight: 600 !important; letter-spacing: 0 !important;
+}
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .key {
@@ -945,6 +982,44 @@ class Filters:
 
 def h(value: object) -> str:
     return html.escape("" if value is None else str(value), quote=True)
+
+
+def suggestion_when(value: object) -> str:
+    text = str(value or "")
+    if len(text) >= 16:
+        return text[5:16].replace("T", " ")
+    return text
+
+
+def render_suggestion_box() -> None:
+    st.markdown(
+        "<div class='reg-kicker'>건의함</div>"
+        "<p class='reg-hint'>달력에 대한 의견을 남겨 주세요. 남긴 글은 아래에 바로 보입니다.</p>",
+        unsafe_allow_html=True,
+    )
+    with st.form("suggestion", clear_on_submit=True):
+        name = st.text_input("이름", key="suggest_name", placeholder="비워 두면 익명")
+        body = st.text_area("내용", key="suggest_body", placeholder="여기에 건의를 적어 주세요", height=110)
+        submitted = st.form_submit_button("남기기", type="primary")
+    if submitted:
+        if add_suggestion(name, body):
+            st.success("건의함에 넣었어요.")
+        else:
+            st.warning("내용을 적어 주세요.")
+    notes = list(reversed(read_suggestions()))
+    if not notes:
+        st.markdown("<p class='suggest-empty'>아직 올라온 글이 없어요.</p>", unsafe_allow_html=True)
+        return
+    cards = []
+    for note in notes:
+        cards.append(
+            "<article class='suggest-card'>"
+            f"<b>{h(note.get('name') or '익명')}</b>"
+            f"<time>{h(suggestion_when(note.get('t')))}</time>"
+            f"<p>{h(note.get('body'))}</p>"
+            "</article>"
+        )
+    st.html("<div class='suggest-list'>" + "".join(cards) + "</div>")
 
 
 def events_csv(events: list[dict]) -> str:
@@ -2351,6 +2426,7 @@ SONG_FAVORITES = {
     "로스트 스타즈": "서근태 최애곡",
     "렛 잇 고": "이가현 최애곡",
     "시티 오브 스타즈": "권민욱 최애곡",
+    "산타 텔 미": "손혜선 최애곡",
 }
 LOCAL_SONGS = [
     ("로스트 스타즈", "Lost Stars · Adam Levine", "Adam Levine - Lost Stars (from Begin Again).mp3"),
@@ -2366,6 +2442,7 @@ LOCAL_SONGS = [
     ("퇴사할게여", "소연", "소연 (SOYEON) - 퇴사할게여 (Narr. 기안84) [가사_Lyrics] [SEU4gUmXxrk].mp3"),
     ("멸종위기사랑", "이찬혁", "이찬혁 - 멸종위기사랑 [더 시즌즈-10CM의 쓰담쓰담] KBS 250905 방송(mp3j.cc).mp3"),
     ("디토", "Ditto · NewJeans", "[단독샷캠4K] 뉴진스 'Ditto' 단독샷 별도녹화│NewJeans ONE TAKE STAGE @SBS Inkigayo 230115 [jUNz-uTF--E].mp3"),
+    ("산타 텔 미", "Santa Tell Me · Ariana Grande", "🎅🏻모든 한국인이 사랑하는 국민 캐롤 _ Ariana Grande - Santa Tell Me [가사_해석_lyrics] [BBmKnbPRzbM].mp3"),
     ("Attention", "NewJeans", "[단독샷캠4K] 뉴진스 'Attention' 단독샷 별도녹화│NewJeans ONE TAKE STAGE @SBS Inkigayo 220807 [c6URxEZbJP4].mp3", "must"),
 ]
 
@@ -2426,6 +2503,16 @@ def render_carol_script() -> str:
   const parentWin = window.parent;
   const parentDoc = parentWin.document;
   const tracks = __TRACKS__;
+  function reportActivity(kind, detail) {
+    const queue = parentWin.__mlPending || (parentWin.__mlPending = []);
+    queue.push({
+      kind: String(kind || ""),
+      detail: String(detail || ""),
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+    });
+    if (typeof parentWin.__mlFlush === "function") parentWin.__mlFlush();
+  }
+  parentWin.__mlReport = reportActivity;
   (function pickToday() {
     const locals = [];
     tracks.forEach(function (track, index) {
@@ -2450,7 +2537,7 @@ def render_carol_script() -> str:
   }
   const host = parentDoc.querySelector(".stApp") || parentDoc.body;
   let panel = parentDoc.getElementById("carol-panel");
-  if (panel && panel.dataset.build !== "songs-11") {
+  if (panel && panel.dataset.build !== "songs-13") {
     const oldAudio = panel.querySelector("audio");
     if (oldAudio) {
       oldAudio.pause();
@@ -2463,7 +2550,7 @@ def render_carol_script() -> str:
     panel = parentDoc.createElement("aside");
     panel.id = "carol-panel";
     panel.className = "carol";
-    panel.dataset.build = "songs-11";
+    panel.dataset.build = "songs-13";
     panel.innerHTML = [
       '<div class="carol-top"><div><div class="carol-kicker">CHRISTMAS</div><div class="carol-heading">캐럴</div></div>',
       '<div class="carol-tools"><button type="button" class="carol-fold" aria-expanded="true" aria-label="플레이리스트 접기">▴</button></div></div>',
@@ -2579,6 +2666,7 @@ def render_carol_script() -> str:
     }
     function load(next, autoplay) {
       index = (next + tracks.length) % tracks.length;
+      audio.dataset.counted = "";
       const source = hostedUrl(tracks[index].url);
       if (audio.getAttribute("src") !== source) {
         audio.src = source;
@@ -2623,12 +2711,21 @@ def render_carol_script() -> str:
       const rect = this.getBoundingClientRect();
       audio.currentTime = audio.duration * Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
     });
-    audio.addEventListener("play", render);
+    audio.addEventListener("play", function () {
+      render();
+      const track = tracks[index];
+      if (!track) return;
+      const mark = String(track.id || track.title);
+      if (audio.dataset.counted === mark) return;
+      audio.dataset.counted = mark;
+      reportActivity("play", track.title);
+    });
     audio.addEventListener("pause", render);
     audio.addEventListener("ended", function () {
       const track = tracks[index];
-      if (track && track.today && parentWin.localStorage.getItem("mlcal-egg2-song") !== "1") {
-        parentWin.localStorage.setItem("mlcal-egg2-song", "1");
+      if (track && track.today && parentWin.localStorage.getItem("mlcal-found-2") !== "1") {
+        parentWin.localStorage.setItem("mlcal-found-2", "1");
+        reportActivity("egg", "2");
         parentWin.__mlEggPending = parentWin.__mlEggPending || {};
         parentWin.__mlEggPending[2] = true;
         parentWin.alert("2번째 이스터 에그를 찾으셨습니다");
@@ -2700,13 +2797,14 @@ def render_carol_script() -> str:
     caught.push(key);
     parentWin.localStorage.setItem("mlcal-caught", JSON.stringify(caught));
     syncFloaterTotal();
-    const progress = Number(parentWin.localStorage.getItem("mlcal-egg3-progress") || 0) + 1;
-    parentWin.localStorage.setItem("mlcal-egg3-progress", String(progress));
+    const progress = Number(parentWin.localStorage.getItem("mlcal-found-3-progress") || 0) + 1;
+    parentWin.localStorage.setItem("mlcal-found-3-progress", String(progress));
     return progress >= 5;
   };
   parentWin.__mlShowEgg3 = function () {
-    if (parentWin.localStorage.getItem("mlcal-egg3") === "1") return;
-    parentWin.localStorage.setItem("mlcal-egg3", "1");
+    if (parentWin.localStorage.getItem("mlcal-found-3") === "1") return;
+    parentWin.localStorage.setItem("mlcal-found-3", "1");
+    reportActivity("egg", "3");
     parentWin.__mlEggPending = parentWin.__mlEggPending || {};
     parentWin.__mlEggPending[3] = true;
     let card = parentDoc.getElementById("egg3-card");
@@ -2739,9 +2837,9 @@ def render_carol_script() -> str:
   function paintEggs() {
     const pending = parentWin.__mlEggPending || {};
     const found = [
-      parentWin.localStorage.getItem("mlcal-egg1") === "1",
-      parentWin.localStorage.getItem("mlcal-egg2-song") === "1",
-      parentWin.localStorage.getItem("mlcal-egg3") === "1",
+      parentWin.localStorage.getItem("mlcal-found-1") === "1",
+      parentWin.localStorage.getItem("mlcal-found-2") === "1",
+      parentWin.localStorage.getItem("mlcal-found-3") === "1",
     ];
     parentDoc.querySelectorAll(".nest [data-egg]").forEach(function (egg) {
       const number = Number(egg.dataset.egg);
@@ -2938,11 +3036,12 @@ def render_carol_script() -> str:
     if (fortune.sponsored) {
       void card.offsetWidth;
       card.classList.add("win");
-      const first = parentWin.localStorage.getItem("mlcal-egg1") !== "1";
-      parentWin.localStorage.setItem("mlcal-egg1", "1");
+      const first = parentWin.localStorage.getItem("mlcal-found-1") !== "1";
+      parentWin.localStorage.setItem("mlcal-found-1", "1");
       if (first) {
         parentWin.__mlEggPending = parentWin.__mlEggPending || {};
         parentWin.__mlEggPending[1] = true;
+        if (typeof parentWin.__mlReport === "function") parentWin.__mlReport("egg", "1");
       }
     }
     card.querySelector(".fortune-when").textContent = fortune.when;
@@ -3012,14 +3111,16 @@ def render_carol() -> None:
     st.components.v1.html(render_carol_script(), height=1, width=1, scrolling=False)
 
 
-def render_hero(today: date, year: int, month: int) -> str:
+def render_hero(today: date, year: int, month: int, monitor_url: str) -> str:
     return (
         "<div class='snow'>" + render_flakes() + "</div>"
         "<div class='sky'>" + render_flyers() + "</div>"
         "<header class='hero'>"
         "<div class='brand'>"
         "<div class='brand-main'>"
-        "<div class='hero-copy'><div class='kicker'>ML TEAM</div><h1>달력"
+        "<div class='hero-copy'><div class='kicker'>ML TEAM"
+        f"<a class='monitor-link' href='{h(monitor_url)}' target='_blank' rel='noopener noreferrer'>모니터링</a>"
+        "</div><h1>달력"
         "<span class='nest' aria-label='이스터 에그'>"
         "<i data-egg='1'></i><i data-egg='2'></i><i data-egg='3'></i>"
         "</span></h1>"
@@ -3489,7 +3590,9 @@ def main() -> None:
         st.session_state.month_pick = month_label(today.year, today.month)
     year, month = parse_month_label(st.session_state.month_pick)
 
-    st.html("<style>" + CSS + "</style>" + render_hero(today, year, month))
+    note_view()
+    st.html("<style>" + CSS + "</style>" + render_hero(today, year, month, monitoring_href()))
+    render_activity_bridge()
     render_carol()
     previous, today_col, nxt, month_col = st.columns([1, 1, 1, 3], vertical_alignment="bottom", gap="small")
     with previous:
@@ -3569,6 +3672,7 @@ def main() -> None:
         key="download_all_events",
         width="content",
     )
+    render_suggestion_box()
     st.html(
         "<style>" + CSS + "</style>"
         "<div class='colophon'>"
